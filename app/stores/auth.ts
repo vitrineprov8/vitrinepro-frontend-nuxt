@@ -83,6 +83,42 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  /** Assinatura do plano — comparável por igualdade pra detectar mudança. */
+  function planKey(u: User | null) {
+    return u ? `${u.plan}|${u.planStatus}|${u.planExpiresAt ?? ''}` : ''
+  }
+
+  /**
+   * Re-sincroniza `user` com o backend **sem derrubar a sessão** em erro
+   * transitório — é a diferença pro `fetchMe()`, que zera `user` em qualquer
+   * falha (correto no boot, péssimo num refresh de fundo: uma oscilação de
+   * rede deslogaria a tela).
+   *
+   * Existe por causa do plano alterado pelo admin (`PATCH /admin/users/:id/plan`):
+   * o backend já lê `plan`/`planStatus`/`planExpiresAt` frescos do banco a cada
+   * request, mas `auth.user` só era carregado no `onMounted` do layout — com o
+   * app aberto, a troca de plano só aparecia depois de F5 ou novo login.
+   * `usePlanSync()` chama isto ao focar a aba/trocar de rota; ver lá.
+   *
+   * Retorna `true` quando o plano mudou desde o último estado conhecido, pra
+   * quem chamou decidir se recarrega dados derivados e avisa o usuário.
+   */
+  async function syncMe(): Promise<boolean> {
+    if (!api.token.value || !user.value) return false
+    const before = planKey(user.value)
+    try {
+      const fresh = await api.get<User>('/profile/me')
+      user.value = fresh
+      return planKey(fresh) !== before
+    }
+    catch {
+      // Silencioso de propósito: 401 real já é tratado no `useApi` (limpa o
+      // token e manda pro login); qualquer outro erro aqui não deve virar
+      // ruído numa atualização de fundo que o usuário nem pediu.
+      return false
+    }
+  }
+
   /**
    * B27 — o login pode terminar em dois lugares:
    *  - conta sem 2FA → devolve `access_token`, sessão criada, fim.
@@ -199,5 +235,5 @@ export const useAuthStore = defineStore('auth', () => {
     await api.post('/auth/change-password', { currentPassword, newPassword })
   }
 
-  return { user, loading, isAuthenticated, isAdmin, effectivePlan, fetchMe, login, verifyTwoFactor, loginWithToken, register, logout, setActiveContext, forgotPassword, resetPassword, changePassword, activatePersona }
+  return { user, loading, isAuthenticated, isAdmin, effectivePlan, fetchMe, syncMe, login, verifyTwoFactor, loginWithToken, register, logout, setActiveContext, forgotPassword, resetPassword, changePassword, activatePersona }
 })

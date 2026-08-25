@@ -64,6 +64,11 @@ async function loadNotifications() {
 
 // Badge do sino já aparece assim que o usuário loga, não só ao abrir o popover.
 onMounted(() => { auth.fetchMe(); if (auth.user) loadNotifications() })
+
+// `fetchMe()` acima roda uma vez só, no carregamento da página. Uma troca de
+// plano feita pelo admin enquanto a aba está aberta ficava invisível até um F5
+// — `usePlanSync()` re-sincroniza ao focar a aba, ao navegar e a cada minuto.
+usePlanSync()
 watch(() => auth.user, (u) => { if (u) loadNotifications() })
 watch(notifOpen, (open) => { if (open) loadNotifications() })
 
