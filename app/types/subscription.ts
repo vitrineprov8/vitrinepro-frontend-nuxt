@@ -79,3 +79,21 @@ export function nextTier(current: PlanTier): PlanTier {
   if (i === -1 || i === PLAN_TIER_ORDER.length - 1) return 'TEAM'
   return PLAN_TIER_ORDER[i + 1] ?? 'TEAM'
 }
+
+/**
+ * `GET /me/plan` — plano vigente + consumo do ciclo do usuário autenticado.
+ * Espelha `MyPlanInfo` (`plans.service.ts`). Diferente de `PlanInfo`, que é o
+ * catálogo público dos 4 tiers (`GET /plans`).
+ */
+export interface MyPlanInfo {
+  plan: PlanTier
+  planStatus: 'NONE' | 'ACTIVE' | 'EXPIRED' | 'PENDING'
+  planExpiresAt: string | null
+  vagasUsed: number
+  /** -1 = ilimitado (ENTERPRISE). */
+  vagasLimit: number
+  /** true quando o plano exibido vem do dono do time, não da assinatura própria. */
+  inheritedFromTeam?: boolean
+  teamRole?: 'OWNER' | 'MANAGER' | 'RECRUITER' | null
+  teamId?: string | null
+}

@@ -143,6 +143,7 @@ const isAdminWorkspace = computed(() => route.path.startsWith('/app/admin'))
           <button class="shell__iconbtn" aria-label="Busca global (Ctrl+K)" title="Busca global (Ctrl+K)" @click="cmdkOpen = true">
             <Search :size="20" />
           </button>
+          <PlanBadge />
           <WorkspaceSwitcher />
           <div ref="notifRoot" class="shell__notif-wrap">
             <button

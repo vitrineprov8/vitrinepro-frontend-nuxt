@@ -1,12 +1,18 @@
 <script setup lang="ts">
 // Conta & Transversais (design-spec 06 §C) — acessível pelo avatar-menu de
-// qualquer persona. "Dados de acesso" (senha + sessões ativas, B26),
-// "Indicações" (M4) e "Privacidade" (exportar dados/excluir conta, B26). A
-// tab "Assinatura" (M1) fica de fora — depende do gateway de pagamento real
-// (B11, não construído). "Notificações" também não entrou aqui porque cada
-// workspace já tem sua própria página de Configurações com a matriz
-// sino/e-mail (ver empresa/consultoria config.vue) — duplicar uma 3ª cópia
-// transversal não foi pedido.
+// qualquer persona. "Meu plano" (leitura do plano vigente), "Dados de acesso"
+// (senha + sessões ativas, B26), "Indicações" (M4) e "Privacidade" (exportar
+// dados/excluir conta, B26). A tab "Assinatura" (M1) completa — trocar de
+// plano, histórico de cobrança, cancelar — segue fora: depende do gateway de
+// pagamento real (B11, não construído). "Meu plano" é só a **leitura**, que
+// não depende de gateway nenhum e faltava (ver comentário na seção).
+// "Notificações" também não entrou aqui porque cada workspace já tem sua
+// própria página de Configurações com a matriz sino/e-mail (ver
+// empresa/consultoria config.vue) — duplicar uma 3ª cópia transversal não foi
+// pedido.
+import type { MyPlanInfo } from '~/types/subscription'
+import type { PlanTier } from '~/stores/auth'
+
 definePageMeta({ layout: 'app', middleware: 'auth' })
 useSeoMeta({ title: 'Minha Conta' })
 
@@ -19,12 +25,42 @@ const api = useApi()
 const auth = useAuthStore()
 const toast = useToast()
 
-const section = ref<'dados' | 'indicacoes' | 'privacidade'>('dados')
+const section = ref<'plano' | 'dados' | 'indicacoes' | 'privacidade'>('plano')
 const sections = [
+  { value: 'plano' as const, label: 'Meu plano' },
   { value: 'dados' as const, label: 'Dados de acesso' },
   { value: 'indicacoes' as const, label: 'Indicações' },
   { value: 'privacidade' as const, label: 'Privacidade' },
 ]
+
+// ── Meu plano ───────────────────────────────────────────────────────────────
+// `GET /me/plan` existia no backend desde sempre e **nenhuma tela chamava**:
+// o app não tinha um único lugar dizendo ao usuário qual é o plano dele. Era
+// o que fazia uma troca de plano pelo admin parecer que "não fez nada" — o
+// backend já aplicava (limites, ciclo), mas não havia onde ver. O catálogo em
+// `/precos` mostra os 4 tiers e um "Assinar" em todos, sem marcar o atual.
+const { data: meuPlano, pending: planoPending } = await useAsyncData('conta-meu-plano', () =>
+  api.get<MyPlanInfo>('/me/plan').catch(() => null))
+
+const PLANO_NOME: Record<PlanTier, string> = {
+  FREE: 'Gratuito',
+  RECRUITER: 'Recruiter',
+  TEAM: 'Recruiter Team',
+  ENTERPRISE: 'Recruiter Enterprise',
+}
+
+const PLANO_STATUS_LABEL: Record<MyPlanInfo['planStatus'], string> = {
+  ACTIVE: 'Ativo',
+  NONE: 'Sem assinatura',
+  EXPIRED: 'Expirado',
+  PENDING: 'Pagamento pendente',
+}
+
+const vagasLabel = computed(() => {
+  const p = meuPlano.value
+  if (!p) return '—'
+  return p.vagasLimit === -1 ? `${p.vagasUsed} (ilimitado)` : `${p.vagasUsed}/${p.vagasLimit}`
+})
 
 // ── Dados de acesso — e-mail + reenvio de verificação ───────────────────────
 const resending = ref(false)
@@ -371,6 +407,49 @@ function fmtData(iso: string) {
       </nav>
 
       <div class="conta__body">
+        <template v-if="section === 'plano'">
+          <UiCard class="conta__card conta__card--wide">
+            <h2>Plano atual</h2>
+            <p v-if="planoPending" class="conta__muted">Carregando…</p>
+            <p v-else-if="!meuPlano" class="conta__muted">Não foi possível carregar seu plano agora.</p>
+            <template v-else>
+              <p class="conta__plano-nome">{{ PLANO_NOME[meuPlano.plan] }}</p>
+              <p
+                class="conta__badge"
+                :class="meuPlano.planStatus === 'ACTIVE' ? 'conta__badge--ok' : 'conta__badge--warn'"
+              >
+                {{ PLANO_STATUS_LABEL[meuPlano.planStatus] }}
+              </p>
+
+              <dl class="conta__plano-grid">
+                <div>
+                  <dt>Vagas publicadas no ciclo</dt>
+                  <dd>{{ vagasLabel }}</dd>
+                </div>
+                <div v-if="meuPlano.planExpiresAt">
+                  <dt>Válido até</dt>
+                  <dd>{{ fmtData(meuPlano.planExpiresAt) }}</dd>
+                </div>
+              </dl>
+
+              <!-- Plano herdado: quem é MANAGER/RECRUITER de um time usa a cota
+                   do dono, então trocar o plano DESTA conta não muda nada aqui. -->
+              <p v-if="meuPlano.inheritedFromTeam" class="conta__muted">
+                Este plano vem do time do qual você participa ({{ meuPlano.teamRole }}) — a cota é do dono do time,
+                não da sua conta.
+              </p>
+
+              <!-- Estado inconsistente que já mordeu: plano pago marcado ACTIVE
+                   sem data de validade é tratado como FREE por todo o backend. -->
+              <p v-if="meuPlano.plan !== 'FREE' && !meuPlano.planExpiresAt" class="conta__error">
+                Este plano está sem data de validade e por isso não está sendo aplicado. Fale com o suporte.
+              </p>
+
+              <UiButton size="sm" variant="secondary" @click="navigateTo('/precos')">Ver planos</UiButton>
+            </template>
+          </UiCard>
+        </template>
+
         <template v-if="section === 'dados'">
           <UiCard class="conta__card">
             <h2>E-mail</h2>
@@ -673,6 +752,12 @@ function fmtData(iso: string) {
 .conta__card h2 { font-size: var(--text-16); }
 .conta__email { font-size: var(--text-15); color: var(--ink-900); }
 .conta__badge { font-size: var(--text-13); font-weight: 600; }
+.conta__muted { font-size: var(--text-13); color: var(--ink-500); }
+.conta__plano-nome { font-family: var(--font-display); font-size: var(--text-28); font-weight: 700; color: var(--ink-900); }
+.conta__plano-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); margin: var(--sp-4) 0; }
+.conta__plano-grid dt { font-size: var(--text-13); color: var(--ink-500); }
+.conta__plano-grid dd { margin: 0; font-size: var(--text-18); font-weight: 600; color: var(--ink-900); }
+@media (max-width: 600px) { .conta__plano-grid { grid-template-columns: 1fr; } }
 .conta__badge--ok { color: var(--brand-700); }
 .conta__badge--warn { color: #92400E; }
 .conta__pw-form { display: flex; flex-direction: column; gap: var(--sp-3); max-width: 320px; }
