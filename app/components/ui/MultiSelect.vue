@@ -20,6 +20,11 @@ const emit = defineEmits<{ 'update:modelValue': [string[]] }>()
 const id = useId()
 const open = ref(false)
 const root = ref<HTMLElement | null>(null)
+const triggerEl = ref<HTMLElement | null>(null)
+
+// Mesmo tratamento do UiSelect: menu teleportado para o body, para não ser
+// recortado por ancestrais com overflow (ver useAnchoredMenu.ts).
+const { menu, style: menuStyle } = useAnchoredMenu({ trigger: triggerEl, open })
 
 const selectedOptions = computed(() => props.options.filter(o => props.modelValue?.includes(o.value)))
 const atMax = computed(() => !!props.max && (props.modelValue?.length ?? 0) >= props.max)
@@ -44,7 +49,9 @@ function removeChip(value: string) {
   emit('update:modelValue', (props.modelValue ?? []).filter(v => v !== value))
 }
 
-onClickOutside(root, () => { open.value = false })
+// `ignore: [menu]`: teleportado, o menu não é mais descendente de `root` —
+// sem isso, clicar numa opção contaria como clique fora.
+onClickOutside(root, () => { open.value = false }, { ignore: [menu] })
 onKeyStroke('Escape', () => { open.value = false })
 </script>
 
@@ -57,6 +64,7 @@ onKeyStroke('Escape', () => { open.value = false })
     <div class="select" :class="{ 'select--open': open, 'select--error': props.error, 'select--disabled': props.disabled }">
       <button
         :id="id"
+        ref="triggerEl"
         type="button"
         class="select__trigger"
         :disabled="props.disabled"
@@ -75,24 +83,28 @@ onKeyStroke('Escape', () => { open.value = false })
         <span v-else class="select__value select__value--placeholder">{{ props.placeholder }}</span>
         <ChevronDown :size="18" class="select__chevron" />
       </button>
-      <ul v-if="open" class="select__menu" role="listbox" aria-multiselectable="true">
-        <li
-          v-for="option in props.options"
-          :key="option.value"
-          role="option"
-          class="select__option"
-          :class="{
-            'select__option--selected': props.modelValue?.includes(option.value),
-            'select__option--disabled': option.disabled || (atMax && !props.modelValue?.includes(option.value)),
-          }"
-          :aria-selected="props.modelValue?.includes(option.value)"
-          @click="toggleOption(option)"
-        >
-          <span>{{ option.label }}</span>
-          <Check v-if="props.modelValue?.includes(option.value)" :size="16" />
-        </li>
-        <li v-if="!props.options.length" class="select__empty">Nenhuma opção</li>
-      </ul>
+      <!-- `v-if` no Teleport (não só na <ul>) para não deixar comentário-âncora
+           no SSR — ver a nota de hidratação em Select.vue / F20. -->
+      <Teleport v-if="open" to="body">
+        <ul ref="menu" class="select__menu" role="listbox" aria-multiselectable="true" :style="menuStyle">
+          <li
+            v-for="option in props.options"
+            :key="option.value"
+            role="option"
+            class="select__option"
+            :class="{
+              'select__option--selected': props.modelValue?.includes(option.value),
+              'select__option--disabled': option.disabled || (atMax && !props.modelValue?.includes(option.value)),
+            }"
+            :aria-selected="props.modelValue?.includes(option.value)"
+            @click="toggleOption(option)"
+          >
+            <span>{{ option.label }}</span>
+            <Check v-if="props.modelValue?.includes(option.value)" :size="16" />
+          </li>
+          <li v-if="!props.options.length" class="select__empty">Nenhuma opção</li>
+        </ul>
+      </Teleport>
     </div>
     <p v-if="props.error" class="field__error">
       <AlertCircle :size="14" /> {{ props.error }}
@@ -133,11 +145,13 @@ onKeyStroke('Escape', () => { open.value = false })
 .chip__remove { display: flex; background: none; border: none; color: var(--brand-700); cursor: pointer; }
 .chip__remove:hover { color: var(--ink-900); }
 
+/* Teleportado: posição/tamanho vêm inline do useAnchoredMenu. z-index 150
+   fica acima de modal/drawer (100) e abaixo do toaster (200). */
 .select__menu {
-  position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 50;
+  z-index: 150;
   background: var(--white); border: 1px solid var(--ink-100); border-radius: var(--radius-input);
-  box-shadow: var(--shadow-md); max-height: 240px; overflow-y: auto; padding: var(--sp-1);
-  list-style: none;
+  box-shadow: var(--shadow-md); overflow-y: auto; padding: var(--sp-1);
+  list-style: none; margin: 0;
 }
 .select__option {
   padding: var(--sp-2) var(--sp-3); border-radius: var(--radius-input);

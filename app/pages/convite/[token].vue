@@ -10,6 +10,15 @@ const api = useApi()
 const auth = useAuthStore()
 const token = computed(() => String(route.params.token || ''))
 
+// ⚠️ Esta página é `layout: false` — e `auth.fetchMe()` só é chamado pelos
+// layouts (`app.vue`/`default.vue`). Sem a linha abaixo, `auth.user` fica null
+// numa carga fresca, `isAuthenticated` (= !!user) dá false, e a página mostra
+// "Entre ou crie uma conta" DE NOVO para quem acabou de logar — o fluxo do
+// e-mail virava um laço infinito: e-mail → Entrar → /login?redirect=/convite/…
+// → login OK → volta pro convite → "Entrar" outra vez, sem nunca aceitar nada.
+// Mesma família do bug F16b; aqui quebrava o B7 inteiro em produção.
+if (!auth.user) await auth.fetchMe()
+
 interface InviteInfo {
   teamName: string
   role: 'OWNER' | 'MANAGER' | 'RECRUITER'
@@ -35,12 +44,16 @@ const emailMatches = computed(() =>
   && auth.user.email.toLowerCase() === invite.value.invitedEmail.toLowerCase(),
 )
 
+/** teamId do convite aceito — vem no TeamMember devolvido pelo accept. */
+const acceptedTeamId = ref<string | null>(null)
+
 async function accept() {
   if (!invite.value || phase.value === 'accepting') return
   phase.value = 'accepting'
   errorMessage.value = ''
   try {
-    await api.post(`/team-invite/${token.value}/accept`)
+    const member = await api.post<{ teamId?: string }>(`/team-invite/${token.value}/accept`)
+    acceptedTeamId.value = member?.teamId ?? null
     phase.value = 'accepted'
   }
   catch (e) {
@@ -48,6 +61,34 @@ async function accept() {
     errorMessage.value = err.message || 'Não foi possível aceitar o convite. Tente novamente.'
     phase.value = 'error'
   }
+}
+
+// Quem chega aqui já logado com o e-mail certo veio de um link de convite: a
+// intenção é inequívoca, não faz sentido pedir mais um clique em "Aceitar"
+// (ainda mais depois de já ter passado pelo login).
+onMounted(() => {
+  if (invite.value?.status === 'PENDING' && emailMatches.value && phase.value === 'idle') {
+    accept()
+  }
+})
+
+/**
+ * Leva direto para o workspace do TIME aceito.
+ * Antes ia para `/app`, que redireciona por persona e acabava despejando a
+ * pessoa em `/app/candidato` ou na tela "Como você quer usar o VitrinePro?" —
+ * escolha de perfil que nada tem a ver com o convite que ela acabou de aceitar.
+ */
+async function irParaOTime() {
+  if (acceptedTeamId.value) {
+    try {
+      await auth.setActiveContext(acceptedTeamId.value)
+      if (import.meta.client) localStorage.setItem('vp_last_workspace', '/app/consultoria')
+      await navigateTo('/app/consultoria')
+      return
+    }
+    catch { /* cai no fallback abaixo */ }
+  }
+  await navigateTo('/app')
 }
 
 function goAuth(path: 'login' | 'cadastro') {
@@ -70,14 +111,21 @@ function goAuth(path: 'login' | 'cadastro') {
         <div class="invite__icon invite__icon--ok">✓</div>
         <h1>Convite já aceito</h1>
         <p class="invite__lead">Este convite já foi utilizado. Entre com sua conta para acessar o time.</p>
-        <UiButton block @click="navigateTo('/login')">Entrar</UiButton>
+        <UiButton block @click="navigateTo(auth.isAuthenticated ? '/app' : '/login')">
+          {{ auth.isAuthenticated ? 'Ir para o painel' : 'Entrar' }}
+        </UiButton>
       </template>
 
       <template v-else-if="phase === 'accepted'">
         <div class="invite__icon invite__icon--ok">✓</div>
         <h1>Convite aceito!</h1>
         <p class="invite__lead">Você agora faz parte do time <strong>{{ invite.teamName }}</strong>.</p>
-        <UiButton block @click="navigateTo('/app')">Ir para o painel</UiButton>
+        <UiButton block @click="irParaOTime">Ir para o time</UiButton>
+      </template>
+
+      <template v-else-if="phase === 'accepting'">
+        <h1>Aceitando convite…</h1>
+        <p class="invite__lead">Um instante — estamos adicionando você ao time <strong>{{ invite.teamName }}</strong>.</p>
       </template>
 
       <template v-else>

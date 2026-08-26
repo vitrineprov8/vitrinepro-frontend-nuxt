@@ -12,13 +12,15 @@
 // times), TEAM só enquanto não possui nenhum. Antes mandava todo mundo pra
 // /precos, o que criava o ovo-e-galinha: uma conta Enterprise que nunca
 // visitou /app/consultoria não via entrada nenhuma de Consultoria aqui.
-import { ChevronDown, User, Briefcase, Building2, Users, ShieldAlert, Plus } from 'lucide-vue-next'
-import type { AccessibleTeam, Team } from '~/types/team'
+import { ChevronDown, User, Briefcase, Building2, Users, ShieldAlert, Plus, Check, X } from 'lucide-vue-next'
+import type { AccessibleTeam, Team, TeamMember } from '~/types/team'
+import { TEAM_ROLE_LABEL } from '~/types/team'
 
 const auth = useAuthStore()
 const api = useApi()
 const route = useRoute()
 const router = useRouter()
+const toast = useToast()
 
 const open = ref(false)
 const root = ref<HTMLElement | null>(null)
@@ -33,8 +35,71 @@ async function loadTeams() {
     teams.value = []
   }
 }
-onMounted(() => { if (auth.user) loadTeams() })
-watch(() => auth.user, (u) => { if (u) loadTeams() })
+
+// ── Convites pendentes ──────────────────────────────────────────────────────
+// `GET /me/team/invites/pending` e `POST /me/team/accept/:memberId` existem
+// desde o B7 e NUNCA tinham sido chamados pelo front: o único caminho para
+// aceitar um convite era o link do e-mail (`/convite/[token]`). Quem não
+// recebesse o e-mail — ou clicasse nele logado na conta ERRADA, que o backend
+// recusa com 403 — ficava sem nenhuma pista de que havia convite: o time só
+// aparece no switcher depois de ACTIVE, e `/me/team/accessible` filtra por
+// isso. Era exatamente o sintoma de "aceitei e não aparece".
+const pendingInvites = ref<TeamMember[]>([])
+async function loadInvites() {
+  try {
+    pendingInvites.value = await api.get<TeamMember[]>('/me/team/invites/pending')
+  }
+  catch {
+    pendingInvites.value = []
+  }
+}
+
+async function refreshAll() {
+  await Promise.all([loadTeams(), loadInvites()])
+}
+
+const respondingTo = ref<string | null>(null)
+
+async function aceitarConvite(invite: TeamMember) {
+  respondingTo.value = invite.id
+  try {
+    await api.post(`/me/team/accept/${invite.id}`)
+    await refreshAll()
+    toast.success(`Você entrou em "${invite.team?.name ?? 'no time'}".`)
+    // Já entra no workspace do time aceito — é o que a pessoa quer fazer a
+    // seguir, e evita ter que caçar o time recém-aparecido na lista.
+    open.value = false
+    await auth.setActiveContext(invite.teamId)
+    if (import.meta.client) localStorage.setItem('vp_last_workspace', '/app/consultoria')
+    await router.push('/app/consultoria')
+  }
+  catch (e) {
+    const err = e as { message?: string }
+    toast.error(err.message || 'Não foi possível aceitar o convite.')
+  }
+  finally {
+    respondingTo.value = null
+  }
+}
+
+async function recusarConvite(invite: TeamMember) {
+  respondingTo.value = invite.id
+  try {
+    await api.post(`/me/team/invites/${invite.id}/reject`)
+    await refreshAll()
+    toast.success('Convite recusado.')
+  }
+  catch (e) {
+    const err = e as { message?: string }
+    toast.error(err.message || 'Não foi possível recusar o convite.')
+  }
+  finally {
+    respondingTo.value = null
+  }
+}
+
+onMounted(() => { if (auth.user) refreshAll() })
+watch(() => auth.user, (u) => { if (u) refreshAll() })
 
 interface SwitcherItem {
   key: string
@@ -95,7 +160,6 @@ const canCreateTeam = computed(() => {
 const createOpen = ref(false)
 const createName = ref('')
 const creatingTeam = ref(false)
-const toast = useToast()
 
 function criarConsultoria() {
   open.value = false
@@ -112,7 +176,7 @@ async function confirmarCriacao() {
     // O backend já ativa o contexto no novo time — sincroniza o user local e
     // a lista do dropdown antes de navegar.
     await auth.fetchMe()
-    await loadTeams()
+    await refreshAll()
     createOpen.value = false
     if (import.meta.client) localStorage.setItem('vp_last_workspace', '/app/consultoria')
     toast.success(`Consultoria "${team.name}" criada.`)
@@ -134,6 +198,9 @@ async function confirmarCriacao() {
     <button class="wsw__trigger" aria-haspopup="menu" :aria-expanded="open" @click="open = !open">
       <component :is="currentItem?.icon ?? User" :size="16" />
       <span class="wsw__label">{{ currentItem?.label ?? 'Workspace' }}</span>
+      <!-- Sem este ponto, um convite pendente é invisível: o time só entra na
+           lista depois de aceito. -->
+      <span v-if="pendingInvites.length" class="wsw__dot" :title="`${pendingInvites.length} convite(s) pendente(s)`" />
       <ChevronDown :size="14" class="wsw__chevron" :class="{ 'wsw__chevron--open': open }" />
     </button>
     <div v-if="open" class="wsw__menu" role="menu">
@@ -145,6 +212,33 @@ async function confirmarCriacao() {
         <component :is="item.icon" :size="16" />
         <span>{{ item.label }}</span>
       </button>
+
+      <!-- Convites pendentes: aceitar/recusar sem depender do link do e-mail -->
+      <template v-if="pendingInvites.length">
+        <div class="wsw__divider" />
+        <p class="wsw__section">Convites pendentes</p>
+        <div v-for="inv in pendingInvites" :key="inv.id" class="wsw__invite">
+          <div class="wsw__invite-info">
+            <span class="wsw__invite-team">{{ inv.team?.name ?? 'Time' }}</span>
+            <span class="wsw__invite-role">{{ TEAM_ROLE_LABEL[inv.role] }}</span>
+          </div>
+          <div class="wsw__invite-actions">
+            <button
+              class="wsw__invite-btn wsw__invite-btn--ok" :disabled="respondingTo === inv.id"
+              title="Aceitar convite" @click="aceitarConvite(inv)"
+            >
+              <Check :size="14" />
+            </button>
+            <button
+              class="wsw__invite-btn" :disabled="respondingTo === inv.id"
+              title="Recusar convite" @click="recusarConvite(inv)"
+            >
+              <X :size="14" />
+            </button>
+          </div>
+        </div>
+      </template>
+
       <div class="wsw__divider" />
       <button class="wsw__item wsw__item--muted" role="menuitem" @click="criarConsultoria">
         <Plus :size="16" /> <span>Criar consultoria</span>
@@ -190,6 +284,35 @@ async function confirmarCriacao() {
 .wsw__item--active { background: var(--brand-100); color: var(--brand-700); font-weight: 600; }
 .wsw__item--muted { color: var(--ink-500); }
 .wsw__divider { height: 1px; background: var(--ink-100); margin: var(--sp-1) 0; }
+.wsw__dot {
+  width: 8px; height: 8px; border-radius: var(--radius-full);
+  background: var(--brand-600); flex-shrink: 0;
+}
+.wsw__section {
+  font-size: var(--text-11); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
+  color: var(--ink-500); padding: var(--sp-1) var(--sp-3); margin: 0;
+}
+.wsw__invite {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+}
+.wsw__invite-info { display: flex; flex-direction: column; min-width: 0; }
+.wsw__invite-team {
+  font-size: var(--text-14); color: var(--ink-900); font-weight: 500;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.wsw__invite-role { font-size: var(--text-11); color: var(--ink-500); }
+.wsw__invite-actions { display: flex; gap: var(--sp-1); flex-shrink: 0; }
+.wsw__invite-btn {
+  width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--ink-100); border-radius: var(--radius-input);
+  background: var(--white); color: var(--ink-500); cursor: pointer;
+}
+.wsw__invite-btn:hover:not(:disabled) { background: var(--ink-100); color: var(--ink-900); }
+.wsw__invite-btn--ok { color: var(--brand-700); border-color: var(--brand-200, #bbf7d0); }
+.wsw__invite-btn--ok:hover:not(:disabled) { background: var(--brand-100); }
+.wsw__invite-btn:disabled { opacity: 0.5; cursor: default; }
+
 .wsw__form { display: flex; flex-direction: column; gap: var(--sp-4); }
 .wsw__hint { font-size: var(--text-12); color: var(--ink-500); margin: 0; }
 @media (max-width: 768px) {

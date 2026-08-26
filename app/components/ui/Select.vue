@@ -24,7 +24,14 @@ const emit = defineEmits<{ 'update:modelValue': [string | null] }>()
 const id = useId()
 const open = ref(false)
 const root = ref<HTMLElement | null>(null)
+const triggerEl = ref<HTMLElement | null>(null)
 const highlighted = ref(-1)
+
+// O menu é teleportado para o `body` e posicionado em coordenadas fixas a
+// partir do gatilho. Sem isso ele é recortado por qualquer ancestral com
+// overflow — na prática, toda tabela com `overflow-x: auto` (ver o porquê
+// detalhado em useAnchoredMenu.ts).
+const { menu, style: menuStyle } = useAnchoredMenu({ trigger: triggerEl, open })
 
 const selectedOption = computed(() => props.options.find(o => o.value === props.modelValue) ?? null)
 
@@ -67,7 +74,10 @@ function onKeydown(e: KeyboardEvent) {
   }
 }
 
-onClickOutside(root, () => { open.value = false })
+// `ignore: [menu]` é obrigatório: teleportado, o menu não é mais descendente
+// de `root`, então um clique numa opção contaria como "clique fora" e fecharia
+// o menu antes do `select()` rodar.
+onClickOutside(root, () => { open.value = false }, { ignore: [menu] })
 </script>
 
 <template>
@@ -78,6 +88,7 @@ onClickOutside(root, () => { open.value = false })
     <div class="select" :class="{ 'select--open': open, 'select--error': props.error, 'select--disabled': props.disabled }">
       <button
         :id="id"
+        ref="triggerEl"
         type="button"
         class="select__trigger"
         :disabled="props.disabled"
@@ -92,22 +103,30 @@ onClickOutside(root, () => { open.value = false })
         </span>
         <ChevronDown :size="18" class="select__chevron" />
       </button>
-      <ul v-if="open" class="select__menu" role="listbox">
-        <li
-          v-for="(option, i) in props.options"
-          :key="option.value"
-          role="option"
-          class="select__option"
-          :class="{ 'select__option--active': i === highlighted, 'select__option--selected': option.value === props.modelValue, 'select__option--disabled': option.disabled }"
-          :aria-selected="option.value === props.modelValue"
-          @click="select(option)"
-          @mouseenter="highlighted = i"
-        >
-          <span>{{ option.label }}</span>
-          <Check v-if="option.value === props.modelValue" :size="16" />
-        </li>
-        <li v-if="!props.options.length" class="select__empty">Nenhuma opção</li>
-      </ul>
+      <!--
+        `v-if="open"` no PRÓPRIO Teleport (não só na <ul>): no SSR o Teleport
+        deixa um comentário-âncora onde o componente está, e isso já custou
+        "Hydration node mismatch" neste projeto (F20). Como `open` nasce false,
+        nada é renderizado no servidor.
+      -->
+      <Teleport v-if="open" to="body">
+        <ul ref="menu" class="select__menu" role="listbox" :style="menuStyle">
+          <li
+            v-for="(option, i) in props.options"
+            :key="option.value"
+            role="option"
+            class="select__option"
+            :class="{ 'select__option--active': i === highlighted, 'select__option--selected': option.value === props.modelValue, 'select__option--disabled': option.disabled }"
+            :aria-selected="option.value === props.modelValue"
+            @click="select(option)"
+            @mouseenter="highlighted = i"
+          >
+            <span>{{ option.label }}</span>
+            <Check v-if="option.value === props.modelValue" :size="16" />
+          </li>
+          <li v-if="!props.options.length" class="select__empty">Nenhuma opção</li>
+        </ul>
+      </Teleport>
     </div>
     <p v-if="props.error" class="field__error">
       <AlertCircle :size="14" /> {{ props.error }}
@@ -138,11 +157,17 @@ onClickOutside(root, () => { open.value = false })
 .select__chevron { color: var(--ink-500); flex-shrink: 0; transition: transform var(--t-fast); }
 .select--open .select__chevron { transform: rotate(180deg); }
 
+/*
+  Teleportado para o body: `position`/`top`/`left`/`width`/`max-height` vêm
+  inline do useAnchoredMenu. z-index 150 fica ACIMA de modal e drawer (100) —
+  o menu é irmão deles no body agora, não mais descendente — e abaixo do
+  toaster (200).
+*/
 .select__menu {
-  position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 50;
+  z-index: 150;
   background: var(--white); border: 1px solid var(--ink-100); border-radius: var(--radius-input);
-  box-shadow: var(--shadow-md); max-height: 240px; overflow-y: auto; padding: var(--sp-1);
-  list-style: none;
+  box-shadow: var(--shadow-md); overflow-y: auto; padding: var(--sp-1);
+  list-style: none; margin: 0;
 }
 .select__option {
   padding: var(--sp-2) var(--sp-3); border-radius: var(--radius-input);
