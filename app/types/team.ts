@@ -152,6 +152,23 @@ export const TEAM_ROLE_DESCRIPTION: Record<TeamRole, string> = {
   RECRUITER: 'Trabalha vagas e clientes atribuídos.',
 }
 
+/**
+ * Labels do workspace EMPRESA para os mesmos papéis do backend (mesma entity
+ * TeamMember — MANAGER exibido como "Admin"). Usados pela página
+ * /app/empresa/equipe via TeamMembersPanel.
+ */
+export const EMPRESA_ROLE_LABEL: Record<TeamRole, string> = {
+  OWNER: 'Proprietário',
+  MANAGER: 'Admin',
+  RECRUITER: 'Recrutador',
+}
+
+export const EMPRESA_ROLE_DESCRIPTION: Record<TeamRole, string> = {
+  OWNER: 'Controle total da conta da empresa e da equipe.',
+  MANAGER: 'Administra as vagas da empresa e os processos de candidatos.',
+  RECRUITER: 'Trabalha as vagas e processos atribuídos.',
+}
+
 export const PLACEMENT_STATUS_LABEL: Record<TeamPlacement['status'], string> = {
   HIRED: 'Aguardando confirmação',
   CONFIRMED: 'Confirmado',

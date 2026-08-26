@@ -6,8 +6,14 @@
 // troca o contexto ativo no backend (setActiveContext) ANTES de navegar —
 // regra explícita do design-spec ("trocar = navega para a home do workspace
 // E persiste contexto no backend ANTES de navegar").
+//
+// Multi-time: "+ Criar consultoria" agora CRIA de verdade (modal de nome →
+// POST /me/teams) quando o plano efetivo permite — ENTERPRISE sempre (N
+// times), TEAM só enquanto não possui nenhum. Antes mandava todo mundo pra
+// /precos, o que criava o ovo-e-galinha: uma conta Enterprise que nunca
+// visitou /app/consultoria não via entrada nenhuma de Consultoria aqui.
 import { ChevronDown, User, Briefcase, Building2, Users, ShieldAlert, Plus } from 'lucide-vue-next'
-import type { AccessibleTeam } from '~/types/team'
+import type { AccessibleTeam, Team } from '~/types/team'
 
 const auth = useAuthStore()
 const api = useApi()
@@ -76,9 +82,50 @@ async function select(item: SwitcherItem) {
   await router.push(item.to)
 }
 
+// ── Criação de consultoria (multi-time) ─────────────────────────────────────
+// ENTERPRISE: pode criar sempre (N times). TEAM: só o primeiro. Outros planos
+// (ou TEAM que já possui um time): continua indo pra /precos.
+const ownedTeamsCount = computed(() =>
+  teams.value.filter(t => t.role === 'OWNER').length)
+const canCreateTeam = computed(() => {
+  if (auth.effectivePlan === 'ENTERPRISE') return true
+  return auth.effectivePlan === 'TEAM' && ownedTeamsCount.value === 0
+})
+
+const createOpen = ref(false)
+const createName = ref('')
+const creatingTeam = ref(false)
+const toast = useToast()
+
 function criarConsultoria() {
   open.value = false
-  router.push('/precos')
+  if (!canCreateTeam.value) { router.push('/precos'); return }
+  createName.value = `Consultoria de ${auth.user?.firstName ?? ''}`.trim()
+  createOpen.value = true
+}
+
+async function confirmarCriacao() {
+  if (!createName.value.trim()) { toast.error('Informe o nome da consultoria.'); return }
+  creatingTeam.value = true
+  try {
+    const team = await api.post<Team>('/me/teams', { name: createName.value.trim() })
+    // O backend já ativa o contexto no novo time — sincroniza o user local e
+    // a lista do dropdown antes de navegar.
+    await auth.fetchMe()
+    await loadTeams()
+    createOpen.value = false
+    if (import.meta.client) localStorage.setItem('vp_last_workspace', '/app/consultoria')
+    toast.success(`Consultoria "${team.name}" criada.`)
+    await router.push('/app/consultoria')
+  }
+  catch (e) {
+    const err = e as { message?: string, code?: string }
+    if (err.code === 'ENTERPRISE_REQUIRED') toast.error('Vários times exigem o plano Enterprise.')
+    else toast.error(err.message || 'Não foi possível criar a consultoria.')
+  }
+  finally {
+    creatingTeam.value = false
+  }
 }
 </script>
 
@@ -103,6 +150,18 @@ function criarConsultoria() {
         <Plus :size="16" /> <span>Criar consultoria</span>
       </button>
     </div>
+
+    <!-- Multi-time: modal de criação real (POST /me/teams) -->
+    <UiModal :open="createOpen" title="Criar consultoria" size="md" @close="createOpen = false">
+      <div class="wsw__form">
+        <UiInput v-model="createName" label="Nome da consultoria" required placeholder="Ex.: Minha Consultoria" @keyup.enter="confirmarCriacao" />
+        <p class="wsw__hint">Você será o proprietário e poderá convidar gerentes e recrutadores em Membros.</p>
+      </div>
+      <template #footer>
+        <UiButton variant="ghost" @click="createOpen = false">Cancelar</UiButton>
+        <UiButton :loading="creatingTeam" @click="confirmarCriacao">Criar</UiButton>
+      </template>
+    </UiModal>
   </div>
 </template>
 
@@ -131,6 +190,8 @@ function criarConsultoria() {
 .wsw__item--active { background: var(--brand-100); color: var(--brand-700); font-weight: 600; }
 .wsw__item--muted { color: var(--ink-500); }
 .wsw__divider { height: 1px; background: var(--ink-100); margin: var(--sp-1) 0; }
+.wsw__form { display: flex; flex-direction: column; gap: var(--sp-4); }
+.wsw__hint { font-size: var(--text-12); color: var(--ink-500); margin: 0; }
 @media (max-width: 768px) {
   .wsw__label { display: none; }
 }

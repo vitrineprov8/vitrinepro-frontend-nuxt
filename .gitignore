@@ -3,7 +3,12 @@ node_modules
 .output
 .data
 dist
+# Arquivos de ambiente: NUNCA versionar (mesma regra do backend, onde
+# `.env-dev` carregava secrets reais e estava fora da lista).
 .env
+.env*
+env
+!.env.example
 .DS_Store
 *.log
 .vercel

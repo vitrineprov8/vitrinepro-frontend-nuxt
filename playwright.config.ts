@@ -73,6 +73,14 @@ export default defineConfig({
       dependencies: ['setup'],
       use: { ...devices['Desktop Chrome'] },
     },
+    // Multi-time cria as próprias contas descartáveis (precisa de uma conta
+    // ENTERPRISE SEM time, que nenhuma conta fixa de QA tem) e as apaga no fim
+    // — por isso não depende do `setup` nem usa storageState.
+    {
+      name: 'multiteam',
+      testMatch: /multiteam\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'] },
+    },
   ],
 
   webServer: {
