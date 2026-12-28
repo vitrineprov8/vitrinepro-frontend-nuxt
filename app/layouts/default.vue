@@ -127,7 +127,7 @@ const transparent = computed(() => overHero.value && !scrolled.value && !menuOpe
         </div>
       </div>
       <div class="container mkt__footer-bottom">
-        <p>© {{ new Date().getFullYear() }} VitrinePro · v8pro.com.br</p>
+        <p>© {{ new Date().getFullYear() }} VitrinePro · fechavaga.com.br</p>
         <UiBadge variant="outline">🔒 Conforme LGPD</UiBadge>
       </div>
     </footer>

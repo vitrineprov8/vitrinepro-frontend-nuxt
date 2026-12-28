@@ -43,7 +43,7 @@ function fmtCycleEnd(iso?: string | null) {
 
 function goUpgrade() {
   if (isEnterprise.value) {
-    window.location.href = 'mailto:vendas@v8pro.com.br?subject=Plano Enterprise'
+    window.location.href = 'mailto:vendas@fechavaga.com.br?subject=Plano Enterprise'
     return
   }
   emit('close')

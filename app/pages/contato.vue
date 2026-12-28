@@ -15,7 +15,7 @@ const sent = ref(false)
 function submit() {
   const subject = encodeURIComponent(`Contato via site — ${name.value || 'sem nome'}`)
   const body = encodeURIComponent(`${message.value}\n\n— ${name.value} (${email.value})`)
-  window.location.href = `mailto:contato@v8pro.com.br?subject=${subject}&body=${body}`
+  window.location.href = `mailto:contato@fechavaga.com.br?subject=${subject}&body=${body}`
   sent.value = true
 }
 </script>
@@ -38,13 +38,13 @@ function submit() {
           </div>
           <UiButton type="submit" block>Enviar mensagem</UiButton>
         </form>
-        <UiEmptyState v-else title="Abrindo seu app de e-mail..." description="Se nada abrir, escreva direto para contato@v8pro.com.br." />
+        <UiEmptyState v-else title="Abrindo seu app de e-mail..." description="Se nada abrir, escreva direto para contato@fechavaga.com.br." />
       </UiCard>
 
       <div class="contato__info">
         <h3>Outros canais</h3>
-        <p><strong>Vendas:</strong> <a href="mailto:vendas@v8pro.com.br">vendas@v8pro.com.br</a></p>
-        <p><strong>Suporte:</strong> <a href="mailto:contato@v8pro.com.br">contato@v8pro.com.br</a></p>
+        <p><strong>Vendas:</strong> <a href="mailto:vendas@fechavaga.com.br">vendas@fechavaga.com.br</a></p>
+        <p><strong>Suporte:</strong> <a href="mailto:contato@fechavaga.com.br">contato@fechavaga.com.br</a></p>
         <p><strong>Central de ajuda:</strong> <NuxtLink to="/ajuda">Ver artigos</NuxtLink></p>
       </div>
     </div>

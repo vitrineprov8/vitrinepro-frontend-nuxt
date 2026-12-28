@@ -50,7 +50,7 @@ const ctaLabel: Record<PlanInfo['tier'], string> = {
 // pro app com um toast placeholder porque o checkout ainda não tinha UI;
 // agora manda direto pro checkout de verdade.
 function onCta(tier: PlanInfo['tier']) {
-  if (tier === 'ENTERPRISE') { window.location.href = 'mailto:vendas@v8pro.com.br?subject=Plano Enterprise'; return }
+  if (tier === 'ENTERPRISE') { window.location.href = 'mailto:vendas@fechavaga.com.br?subject=Plano Enterprise'; return }
   if (tier === 'FREE') { navigateTo(auth.isAuthenticated ? '/app' : '/cadastro'); return }
   const plan = tier.toLowerCase()
   if (auth.isAuthenticated) {
