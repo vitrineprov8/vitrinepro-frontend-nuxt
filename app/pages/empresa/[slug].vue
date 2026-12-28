@@ -99,7 +99,7 @@ useSeoMeta({
 </template>
 
 <style scoped>
-.emp { padding: var(--sp-8) 0 var(--sp-16); }
+.emp { padding-block: var(--sp-8) var(--sp-16); }
 .emp__missing { text-align: center; padding: var(--sp-12) 0; display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); }
 
 .emp__header { display: flex; align-items: center; gap: var(--sp-5); flex-wrap: wrap; }

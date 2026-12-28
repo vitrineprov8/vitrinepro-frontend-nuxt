@@ -219,7 +219,7 @@ useHead(() => ({
 </template>
 
 <style scoped>
-.vagas { padding: var(--sp-8) 0 var(--sp-16); }
+.vagas { padding-block: var(--sp-8) var(--sp-16); }
 .vagas__header { margin-bottom: var(--sp-6); }
 .vagas__count { color: var(--ink-500); font-size: var(--text-14); margin-top: var(--sp-1); }
 .vagas__layout { display: grid; grid-template-columns: 260px 1fr; gap: var(--sp-8); align-items: start; }

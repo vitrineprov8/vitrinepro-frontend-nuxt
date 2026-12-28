@@ -364,7 +364,7 @@ useHead(() => vaga.value
 </template>
 
 <style scoped>
-.vd { padding: var(--sp-8) 0 var(--sp-16); }
+.vd { padding-block: var(--sp-8) var(--sp-16); }
 
 .vd__missing { text-align: center; padding: var(--sp-12) 0; display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); }
 

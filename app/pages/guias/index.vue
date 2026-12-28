@@ -80,7 +80,7 @@ useHead({
 </template>
 
 <style scoped>
-.gidx { padding: var(--sp-12) 0 var(--sp-16); }
+.gidx { padding-block: var(--sp-12) var(--sp-16); }
 .gidx__hero { text-align: center; max-width: 620px; margin: 0 auto var(--sp-10); }
 .gidx__eyebrow {
   font-size: var(--text-13); font-weight: 600; letter-spacing: .06em;

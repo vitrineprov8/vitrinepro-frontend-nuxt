@@ -40,7 +40,7 @@ const valores = [
 </template>
 
 <style scoped>
-.sobre { padding: var(--sp-10) 0 var(--sp-16); max-width: 760px; }
+.sobre { padding-block: var(--sp-10) var(--sp-16); max-width: 760px; }
 .sobre__hero { text-align: center; margin-bottom: var(--sp-10); }
 .sobre__hero h1 { margin-bottom: var(--sp-3); }
 .sobre__valores { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-4); margin-bottom: var(--sp-10); }

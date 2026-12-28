@@ -187,7 +187,7 @@ const faq = [
 </template>
 
 <style scoped>
-.precos { padding: var(--sp-12) 0 var(--sp-16); }
+.precos { padding-block: var(--sp-12) var(--sp-16); }
 .precos__header { text-align: center; margin-bottom: var(--sp-10); }
 .precos__header h1 { font-size: var(--text-36); }
 .precos__header > p { margin-top: var(--sp-2); }

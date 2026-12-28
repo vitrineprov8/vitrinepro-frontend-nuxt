@@ -52,7 +52,7 @@ function submit() {
 </template>
 
 <style scoped>
-.contato { padding: var(--sp-10) 0 var(--sp-16); max-width: 900px; }
+.contato { padding-block: var(--sp-10) var(--sp-16); max-width: 900px; }
 .contato__header { text-align: center; margin-bottom: var(--sp-8); }
 .contato__grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--sp-6); align-items: start; }
 .contato__form { display: flex; flex-direction: column; gap: var(--sp-4); }

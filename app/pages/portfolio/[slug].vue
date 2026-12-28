@@ -124,7 +124,7 @@ const ownerName = computed(() => {
 </template>
 
 <style scoped>
-.pfd { padding: var(--sp-8) 0 var(--sp-16); max-width: 820px; }
+.pfd { padding-block: var(--sp-8) var(--sp-16); max-width: 820px; }
 .pfd__back { display: inline-block; margin-bottom: var(--sp-5); font-size: var(--text-14); color: var(--ink-500); }
 .pfd__cover {
   width: 100%; aspect-ratio: 16/9; background-size: cover; background-position: center;

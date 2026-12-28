@@ -49,7 +49,7 @@ const personas = computed(() => [...new Set(filtrados.value.map(a => a.persona))
 </template>
 
 <style scoped>
-.ajuda { padding: var(--sp-10) 0 var(--sp-16); }
+.ajuda { padding-block: var(--sp-10) var(--sp-16); }
 .ajuda__header { text-align: center; margin-bottom: var(--sp-8); }
 .ajuda__search { max-width: 440px; margin: var(--sp-5) auto 0; text-align: left; }
 .ajuda__groups { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--sp-8); max-width: 820px; margin: 0 auto; }

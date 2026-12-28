@@ -31,7 +31,7 @@ defineProps<{ title: string, updated: string, sections: Section[] }>()
 </template>
 
 <style scoped>
-.legal { padding: var(--sp-10) 0 var(--sp-16); }
+.legal { padding-block: var(--sp-10) var(--sp-16); }
 .legal__header { margin-bottom: var(--sp-8); }
 .legal__updated { color: var(--ink-500); font-size: var(--text-13); margin-top: var(--sp-1); }
 .legal__layout { display: grid; grid-template-columns: 220px 1fr; gap: var(--sp-10); align-items: start; }

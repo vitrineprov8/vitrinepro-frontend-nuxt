@@ -109,7 +109,7 @@ useSeoMeta({
 </template>
 
 <style scoped>
-.dir { padding: var(--sp-8) 0 var(--sp-16); }
+.dir { padding-block: var(--sp-8) var(--sp-16); }
 .dir__head { margin-bottom: var(--sp-6); }
 .dir__head h1 { font-size: var(--text-28); margin-bottom: var(--sp-1); }
 .dir__filters {
