@@ -19,13 +19,15 @@ const { data: vaga } = await useAsyncData(`pipe-vaga-${vagaId}`, async () => {
 })
 
 // Template (colunas).
+// `deep: true`: o Nuxt 4 devolve shallowRef, e aqui os dados são alterados no lugar
+// (arrastar card, salvar etapas) — sem isso a tela só atualiza após recarregar.
 const { data: template } = await useAsyncData('pipe-template', () =>
-  api.get<{ stages: PipelineStage[] }>('/me/pipeline-template').catch(() => null))
+  api.get<{ stages: PipelineStage[] }>('/me/pipeline-template').catch(() => null), { deep: true })
 const stages = computed<PipelineStage[]>(() => (template.value?.stages ?? []).slice().sort((a, b) => a.order - b.order))
 
 // Candidaturas.
 const { data: appsResp, refresh } = await useAsyncData(`pipe-apps-${vagaId}`, () =>
-  api.get<Application[]>(`/vagas/${vagaId}/applications`).catch(() => null))
+  api.get<Application[]>(`/vagas/${vagaId}/applications`).catch(() => null), { deep: true })
 const apps = computed<Application[]>(() => appsResp.value ?? [])
 
 useSeoMeta({ title: () => vaga.value ? `Pipeline — ${vaga.value.title}` : 'Pipeline' })

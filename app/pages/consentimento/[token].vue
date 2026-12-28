@@ -88,7 +88,7 @@ async function decide(decision: 'GRANTED' | 'DECLINED') {
   background: var(--white); border: 1px solid var(--ink-100); border-radius: var(--radius-card, 12px);
   box-shadow: var(--shadow-md); padding: var(--sp-6); max-width: 440px; width: 100%; text-align: center;
 }
-.consent__logo { display: inline-flex; }
+.consent__logo { display: flex; justify-content: center; margin-bottom: var(--sp-4); }
 .consent__card h1 { font-size: var(--text-20); margin: var(--sp-4) 0 var(--sp-2); }
 .consent__lead { font-size: var(--text-14); color: var(--ink-700); line-height: 1.6; }
 .consent__actions { display: flex; gap: var(--sp-3); justify-content: center; margin: var(--sp-5) 0 var(--sp-3); }

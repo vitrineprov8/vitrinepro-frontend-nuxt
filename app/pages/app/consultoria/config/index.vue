@@ -65,8 +65,9 @@ async function salvarPerfil() {
 }
 
 // --- Pipeline padrão ---
+// `deep: true`: `onSaved` altera `stages` no lugar (o padrão do Nuxt 4 é shallowRef).
 const { data: template } = await useAsyncData('consultoria-config-template', () =>
-  api.get<{ stages: PipelineStage[] }>('/me/pipeline-template').catch(() => null))
+  api.get<{ stages: PipelineStage[] }>('/me/pipeline-template').catch(() => null), { deep: true })
 const stages = computed<PipelineStage[]>(() => (template.value?.stages ?? []).slice().sort((a, b) => a.order - b.order))
 const pipelineModalOpen = ref(false)
 function onSaved(newStages: PipelineStage[]) {
