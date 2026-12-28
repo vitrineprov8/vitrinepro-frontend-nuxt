@@ -80,7 +80,7 @@ const faq = [
       <div class="pe-cmp__wrap">
         <table class="pe-cmp__table">
           <thead>
-            <tr><th></th><th>Consultoria</th><th>Job board</th><th class="is-vp">VitrinePro</th></tr>
+            <tr><th></th><th>Consultoria</th><th>Job board</th><th class="is-vp">FechaVaga</th></tr>
           </thead>
           <tbody>
             <tr v-for="r in comparativo" :key="r.label">

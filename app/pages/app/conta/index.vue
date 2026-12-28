@@ -231,13 +231,13 @@ function copiarCodigos() {
 function baixarCodigos() {
   // Blob local — os códigos nunca voltam ao servidor nem passam por terceiros.
   const blob = new Blob(
-    [`Códigos de recuperação — VitrinePro\nConta: ${auth.user?.email}\n\n${backupCodes.value.join('\n')}\n\nCada código funciona uma única vez.\n`],
+    [`Códigos de recuperação — FechaVaga\nConta: ${auth.user?.email}\n\n${backupCodes.value.join('\n')}\n\nCada código funciona uma única vez.\n`],
     { type: 'text/plain' },
   )
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = 'vitrinepro-codigos-recuperacao.txt'
+  a.download = 'fechavaga-codigos-recuperacao.txt'
   a.click()
   URL.revokeObjectURL(url)
 }
@@ -305,7 +305,7 @@ async function exportarDados() {
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `meus-dados-vitrinepro-${new Date().toISOString().slice(0, 10)}.json`
+    a.download = `meus-dados-fechavaga-${new Date().toISOString().slice(0, 10)}.json`
     a.click()
     URL.revokeObjectURL(url)
     toast.success('Download iniciado.')
@@ -380,7 +380,7 @@ async function copiarCodigo() {
 
 function compartilharWhatsapp() {
   if (!indicacoes.value) return
-  const texto = `Usa meu código ${indicacoes.value.coupon.code} na VitrinePro e ganha ${indicacoes.value.coupon.discountValue}% de desconto! ${useRuntimeConfig().public.frontendUrl}/precos?cupom=${indicacoes.value.coupon.code}`
+  const texto = `Usa meu código ${indicacoes.value.coupon.code} na FechaVaga e ganha ${indicacoes.value.coupon.discountValue}% de desconto! ${useRuntimeConfig().public.frontendUrl}/precos?cupom=${indicacoes.value.coupon.code}`
   window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank')
 }
 
@@ -651,7 +651,7 @@ function fmtData(iso: string) {
           <UiCard class="conta__card">
             <h2>Exportar meus dados</h2>
             <p class="conta__hint">
-              Baixe uma cópia dos principais dados vinculados à sua conta na VitrinePro (LGPD art. 18).
+              Baixe uma cópia dos principais dados vinculados à sua conta na FechaVaga (LGPD art. 18).
             </p>
             <UiButton size="sm" variant="secondary" :loading="exporting" @click="exportarDados">
               Exportar meus dados

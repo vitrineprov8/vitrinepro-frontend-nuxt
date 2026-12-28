@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // F6 — página institucional "Sobre" (footer linkava para cá e dava 404).
 useSeoMeta({
-  title: 'Sobre o VitrinePro',
-  description: 'Conheça o VitrinePro: o ATS gratuito para recrutadores e o marketplace de hunters que paga por placement.',
+  title: 'Sobre o FechaVaga',
+  description: 'Conheça o FechaVaga: o ATS gratuito para recrutadores e o marketplace de hunters que paga por placement.',
 })
 
 const valores = [
@@ -17,7 +17,7 @@ const valores = [
     <header class="sobre__hero">
       <h1>Conectamos quem recruta, quem indica e quem procura a próxima oportunidade.</h1>
       <p class="text-secondary">
-        O VitrinePro nasceu para resolver um problema simples: recrutadores e empresas pequenas não têm
+        O FechaVaga nasceu para resolver um problema simples: recrutadores e empresas pequenas não têm
         acesso a um ATS de verdade, e bons hunters não têm um jeito profissional de ganhar por indicações.
       </p>
     </header>

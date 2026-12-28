@@ -3,7 +3,7 @@
 // workspace hunter (default silencioso) quando não havia persona nem
 // vp_last_workspace salvos. Agora existe uma tela real de escolha.
 definePageMeta({ layout: 'auth', middleware: 'auth' })
-useSeoMeta({ title: 'Como você quer usar o VitrinePro?' })
+useSeoMeta({ title: 'Como você quer usar o FechaVaga?' })
 
 const auth = useAuthStore()
 
@@ -46,7 +46,7 @@ async function choose(opt: typeof options[number]) {
 
 <template>
   <div class="escolher">
-    <h2>Como você quer usar o VitrinePro?</h2>
+    <h2>Como você quer usar o FechaVaga?</h2>
     <p class="text-secondary">Você pode ativar mais de um perfil e trocar depois nas configurações da conta.</p>
 
     <div v-if="errorMsg" class="escolher__alert" role="alert">{{ errorMsg }}</div>

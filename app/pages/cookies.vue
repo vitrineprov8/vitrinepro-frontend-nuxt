@@ -2,7 +2,7 @@
 // F12 — Política de cookies. Substituído o texto placeholder por um rascunho
 // completo. NOTA: conteúdo redigido internamente — recomenda-se revisão
 // jurídica antes do lançamento público (ver aviso em LegalDoc.vue).
-useSeoMeta({ title: 'Política de Cookies', description: 'Como o VitrinePro usa cookies.' })
+useSeoMeta({ title: 'Política de Cookies', description: 'Como o FechaVaga usa cookies.' })
 const sections = [
   {
     id: 'o-que-sao',
@@ -22,11 +22,11 @@ const sections = [
   {
     id: 'gerenciar',
     heading: '4. Como gerenciar suas preferências',
-    body: 'Ao visitar o VitrinePro pela primeira vez, um banner de cookies permite aceitar todos os cookies ou recusar os não essenciais. Você pode alterar sua escolha a qualquer momento limpando os cookies do site nas configurações do seu navegador, o que fará o banner aparecer novamente. Você também pode bloquear cookies diretamente nas configurações do navegador, mas isso pode impedir o funcionamento correto do login e de outras funcionalidades essenciais.',
+    body: 'Ao visitar o FechaVaga pela primeira vez, um banner de cookies permite aceitar todos os cookies ou recusar os não essenciais. Você pode alterar sua escolha a qualquer momento limpando os cookies do site nas configurações do seu navegador, o que fará o banner aparecer novamente. Você também pode bloquear cookies diretamente nas configurações do navegador, mas isso pode impedir o funcionamento correto do login e de outras funcionalidades essenciais.',
   },
 ]
 </script>
 
 <template>
-  <LegalDoc title="Política de Cookies" updated="06/07/2026" :sections="sections" />
+  <LegalDoc title="Política de Cookies" updated="28/12/2026" :sections="sections" />
 </template>

@@ -4,7 +4,7 @@
 // backend ainda; se isso virar gap real, abrir um B novo.
 useSeoMeta({
   title: 'Contato',
-  description: 'Fale com o time do VitrinePro.',
+  description: 'Fale com o time do FechaVaga.',
 })
 
 const name = ref('')

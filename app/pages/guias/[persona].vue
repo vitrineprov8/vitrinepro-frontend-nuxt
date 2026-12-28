@@ -23,7 +23,7 @@ const outras = GUIAS.filter(g => g.slug !== guia.slug)
 useSeoMeta({
   title: guia.titulo,
   description: `${guia.subtitulo} Guia visual em ${guia.minutos} minutos, passo a passo.`,
-  ogTitle: `${guia.titulo} — VitrinePro`,
+  ogTitle: `${guia.titulo} — FechaVaga`,
   ogDescription: guia.subtitulo,
   ogType: 'article',
 })
@@ -31,7 +31,7 @@ useSeoMeta({
 /**
  * Dois blocos de dados estruturados:
  *  - `HowTo`  → é literalmente o schema de "passo a passo"; buscadores e
- *               assistentes conseguem responder "como faço X no VitrinePro"
+ *               assistentes conseguem responder "como faço X no FechaVaga"
  *               citando os passos na ordem certa.
  *  - `FAQPage`→ habilita rich snippet das perguntas frequentes.
  * `alternate` aponta para a versão markdown pura, para leitura por máquina.

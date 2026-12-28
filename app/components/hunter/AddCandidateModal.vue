@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // T-H08 — Adicionar candidato ao pool. v1: só "Cadastrar novo" (fantasma).
-// A aba "Buscar na VitrinePro" depende de notificações (B13) — em breve.
+// A aba "Buscar na FechaVaga" depende de notificações (B13) — em breve.
 import type { HunterCandidate } from '~/types/hunterCandidate'
 
 const props = defineProps<{ open: boolean }>()
@@ -60,7 +60,7 @@ async function save() {
   <UiModal :open="open" title="Adicionar candidato" size="md" @close="emit('close')">
     <div class="tabs">
       <button :class="{ active: tab === 'novo' }" @click="tab = 'novo'">Cadastrar novo</button>
-      <button :class="{ active: tab === 'buscar' }" @click="tab = 'buscar'">Buscar na VitrinePro</button>
+      <button :class="{ active: tab === 'buscar' }" @click="tab = 'buscar'">Buscar na FechaVaga</button>
     </div>
 
     <form v-if="tab === 'novo'" class="form" @submit.prevent="save">
@@ -83,7 +83,7 @@ async function save() {
     </form>
 
     <div v-else class="soon">
-      <p>A busca de usuários VitrinePro para adicionar ao seu banco chega em breve.</p>
+      <p>A busca de usuários FechaVaga para adicionar ao seu banco chega em breve.</p>
       <p class="soon__hint">Por enquanto, use “Cadastrar novo”.</p>
     </div>
 

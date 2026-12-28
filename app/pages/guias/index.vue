@@ -10,9 +10,9 @@ const base = config.public.frontendUrl
 
 useSeoMeta({
   title: 'Guias de uso',
-  description: 'Guias visuais do VitrinePro para candidatos, hunters, empresas e consultorias. Passo a passo, em poucos minutos.',
-  ogTitle: 'Guias de uso — VitrinePro',
-  ogDescription: 'Aprenda a usar o VitrinePro no seu perfil: candidato, hunter, empresa ou consultoria.',
+  description: 'Guias visuais do FechaVaga para candidatos, hunters, empresas e consultorias. Passo a passo, em poucos minutos.',
+  ogTitle: 'Guias de uso — FechaVaga',
+  ogDescription: 'Aprenda a usar o FechaVaga no seu perfil: candidato, hunter, empresa ou consultoria.',
 })
 
 // ItemList ajuda buscadores e assistentes de IA a entenderem que esta página é
@@ -24,7 +24,7 @@ useHead({
     innerHTML: JSON.stringify({
       '@context': 'https://schema.org',
       '@type': 'ItemList',
-      name: 'Guias de uso do VitrinePro',
+      name: 'Guias de uso do FechaVaga',
       itemListElement: GUIAS.map((g, i) => ({
         '@type': 'ListItem',
         position: i + 1,
@@ -43,7 +43,7 @@ useHead({
       <p class="gidx__eyebrow">Guias de uso</p>
       <h1>Comece pelo seu perfil</h1>
       <p class="gidx__sub">
-        Passo a passo, com pouco texto e muita imagem. Escolha como você usa o VitrinePro.
+        Passo a passo, com pouco texto e muita imagem. Escolha como você usa o FechaVaga.
       </p>
     </header>
 

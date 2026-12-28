@@ -43,7 +43,7 @@ const filtered = computed(() => {
 })
 
 useSeoMeta({
-  title: 'Hunters — VitrinePro',
+  title: 'Hunters — FechaVaga',
   description: 'Encontre recrutadores independentes (hunters) verificados para trabalhar suas vagas com fee.',
 })
 </script>

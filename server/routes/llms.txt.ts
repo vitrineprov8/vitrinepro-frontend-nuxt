@@ -12,7 +12,7 @@ export default defineEventHandler((event) => {
   const config = useRuntimeConfig(event)
   const base = config.public.frontendUrl
 
-  const corpo = `# VitrinePro
+  const corpo = `# FechaVaga
 
 > Plataforma brasileira de recrutamento que conecta empresas, recrutadores
 > independentes ("hunters"), consultorias de RH e candidatos. Empresas publicam

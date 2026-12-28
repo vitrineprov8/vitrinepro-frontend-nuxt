@@ -42,7 +42,7 @@ function salarioLabel(v: CompanyVagaSummary) {
 
 useSeoMeta({
   title: () => company.value?.companyName ?? 'Empresa não encontrada',
-  description: () => company.value?.bio?.slice(0, 160) ?? 'Página de empresa no VitrinePro.',
+  description: () => company.value?.bio?.slice(0, 160) ?? 'Página de empresa no FechaVaga.',
 })
 </script>
 

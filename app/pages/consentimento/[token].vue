@@ -2,7 +2,7 @@
 // Página pública de consentimento LGPD (B14) — aberta pelo link do e-mail.
 // Chama POST /public/candidate-consent/:token. Sem autenticação.
 definePageMeta({ layout: false })
-useSeoMeta({ title: 'Autorização de indicação — VitrinePro', robots: 'noindex' })
+useSeoMeta({ title: 'Autorização de indicação — FechaVaga', robots: 'noindex' })
 
 const route = useRoute()
 const api = useApi()
@@ -32,12 +32,12 @@ async function decide(decision: 'GRANTED' | 'DECLINED') {
 <template>
   <div class="consent">
     <div class="consent__card">
-      <span class="consent__logo">Vitrine<span>Pro</span></span>
+      <span class="consent__logo"><AppLogo /></span>
 
       <template v-if="state === 'idle' || state === 'submitting'">
         <h1>Autorização de indicação</h1>
         <p class="consent__lead">
-          Um recrutador da VitrinePro gostaria de incluir seu perfil no banco de talentos dele e
+          Um recrutador da FechaVaga gostaria de incluir seu perfil no banco de talentos dele e
           indicá-lo a vagas. Você autoriza o uso dos seus dados para esse fim (LGPD)?
         </p>
         <div class="consent__actions">
@@ -47,7 +47,7 @@ async function decide(decision: 'GRANTED' | 'DECLINED') {
           </UiButton>
         </div>
         <p class="consent__fine">
-          Você pode revogar esta autorização a qualquer momento entrando em contato com a VitrinePro.
+          Você pode revogar esta autorização a qualquer momento entrando em contato com a FechaVaga.
         </p>
       </template>
 
@@ -88,8 +88,7 @@ async function decide(decision: 'GRANTED' | 'DECLINED') {
   background: var(--white); border: 1px solid var(--ink-100); border-radius: var(--radius-card, 12px);
   box-shadow: var(--shadow-md); padding: var(--sp-6); max-width: 440px; width: 100%; text-align: center;
 }
-.consent__logo { font-family: var(--font-display); font-weight: 700; font-size: var(--text-18); color: var(--ink-900); }
-.consent__logo span { color: var(--brand-600); }
+.consent__logo { display: inline-flex; }
 .consent__card h1 { font-size: var(--text-20); margin: var(--sp-4) 0 var(--sp-2); }
 .consent__lead { font-size: var(--text-14); color: var(--ink-700); line-height: 1.6; }
 .consent__actions { display: flex; gap: var(--sp-3); justify-content: center; margin: var(--sp-5) 0 var(--sp-3); }

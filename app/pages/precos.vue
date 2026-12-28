@@ -2,7 +2,7 @@
 // T04 — Preços. Dados reais de GET /plans. Spec: design-spec/01 §T04
 useSeoMeta({
   title: 'Preços',
-  description: 'Planos do VitrinePro: ATS gratuito para começar e planos para escalar. Marketplace com 25% de taxa sobre o fee, sem custo adiantado.',
+  description: 'Planos do FechaVaga: ATS gratuito para começar e planos para escalar. Marketplace com 25% de taxa sobre o fee, sem custo adiantado.',
 })
 
 interface PlanInfo {
@@ -94,7 +94,7 @@ const compareRows = computed(() => {
 
 const faq = [
   { q: 'Preciso pagar para começar?', a: 'Não. O plano Gratuito tem ATS completo, perfil público e 1 vaga publicada por mês. Você só assina um plano pago quando quiser publicar mais vagas ou trabalhar em time.' },
-  { q: 'Como funciona a taxa do marketplace?', a: 'Quando você faz um placement por uma vaga com fee, o VitrinePro retém 25% do fee. Essa taxa já está incluída — você nunca paga nada adiantado.' },
+  { q: 'Como funciona a taxa do marketplace?', a: 'Quando você faz um placement por uma vaga com fee, o FechaVaga retém 25% do fee. Essa taxa já está incluída — você nunca paga nada adiantado.' },
   { q: 'O que é cobrado no plano anual?', a: 'No plano anual você paga 12 meses com 20% de desconto (equivale a 2 meses grátis), cobrados de uma vez.' },
   { q: 'Posso trocar de plano depois?', a: 'Sim. Você pode fazer upgrade ou downgrade a qualquer momento nas configurações da sua conta.' },
   { q: 'O que acontece se eu cancelar?', a: 'Você mantém o acesso até o fim do período já pago. Depois, sua conta volta ao plano Gratuito sem perder seus dados.' },

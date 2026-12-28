@@ -3,12 +3,12 @@
 // rascunho completo alinhado à LGPD e aos dados realmente tratados pela
 // plataforma. NOTA: conteúdo redigido internamente — recomenda-se revisão
 // por advogado/DPO antes do lançamento público (ver aviso em LegalDoc.vue).
-useSeoMeta({ title: 'Política de Privacidade', description: 'Como o VitrinePro trata seus dados pessoais (LGPD).' })
+useSeoMeta({ title: 'Política de Privacidade', description: 'Como o FechaVaga trata seus dados pessoais (LGPD).' })
 const sections = [
   {
     id: 'controlador',
     heading: '1. Quem somos e escopo desta política',
-    body: 'O VitrinePro (operado pela V8Pro) é o controlador dos dados pessoais tratados na plataforma, nos termos da Lei Geral de Proteção de Dados (Lei 13.709/2018 — LGPD). Esta política se aplica a candidatos/profissionais, hunters, empresas e visitantes do site, e explica quais dados coletamos, por que, com quem compartilhamos e quais direitos você tem sobre eles.',
+    body: 'O FechaVaga (operado pela V8Pro) é o controlador dos dados pessoais tratados na plataforma, nos termos da Lei Geral de Proteção de Dados (Lei 13.709/2018 — LGPD). Esta política se aplica a candidatos/profissionais, hunters, empresas e visitantes do site, e explica quais dados coletamos, por que, com quem compartilhamos e quais direitos você tem sobre eles.',
   },
   {
     id: 'dados',
@@ -48,7 +48,7 @@ const sections = [
   {
     id: 'menores',
     heading: '9. Menores de idade',
-    body: 'O VitrinePro não é destinado a menores de 18 anos e não coletamos intencionalmente dados de menores. Se identificarmos uma conta criada por um menor, ela será removida.',
+    body: 'O FechaVaga não é destinado a menores de 18 anos e não coletamos intencionalmente dados de menores. Se identificarmos uma conta criada por um menor, ela será removida.',
   },
   {
     id: 'alteracoes',
@@ -64,5 +64,5 @@ const sections = [
 </script>
 
 <template>
-  <LegalDoc title="Política de Privacidade" updated="06/07/2026" :sections="sections" />
+  <LegalDoc title="Política de Privacidade" updated="28/12/2026" :sections="sections" />
 </template>

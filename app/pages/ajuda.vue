@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // T18 — Central de ajuda (índice por persona + busca local).
-useSeoMeta({ title: 'Central de Ajuda', description: 'Artigos de ajuda do VitrinePro por perfil.' })
+useSeoMeta({ title: 'Central de Ajuda', description: 'Artigos de ajuda do FechaVaga por perfil.' })
 
 const artigos = [
   { persona: 'Recrutador', titulo: 'Como publicar minha primeira vaga', q: 'publicar vaga' },

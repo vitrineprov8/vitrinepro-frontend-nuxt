@@ -112,7 +112,7 @@ async function onSubmitted() {
 }
 
 function origin(c: HunterCandidate) {
-  return c.linkedUserId ? 'Usuário VitrinePro' : 'Cadastrado por mim'
+  return c.linkedUserId ? 'Usuário FechaVaga' : 'Cadastrado por mim'
 }
 
 function toggleMenu(c: HunterCandidate, ev: MouseEvent) {

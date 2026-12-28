@@ -16,7 +16,7 @@ if (!hunter.value && import.meta.server) {
 
 useSeoMeta({
   title: () => hunter.value ? `${hunter.value.firstName} ${hunter.value.lastName} — Hunter` : 'Hunter não encontrado',
-  description: () => hunter.value?.bio?.slice(0, 160) ?? 'Perfil de hunter no VitrinePro.',
+  description: () => hunter.value?.bio?.slice(0, 160) ?? 'Perfil de hunter no FechaVaga.',
 })
 </script>
 

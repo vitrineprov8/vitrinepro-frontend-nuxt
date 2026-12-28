@@ -65,14 +65,14 @@ useSeoMeta({
   <div class="proc">
     <!-- 410 -->
     <div v-if="!snap" class="proc__expired">
-      <div class="proc__logo">Vitrine<span>Pro</span></div>
+      <div class="proc__logo"><AppLogo /></div>
       <h1>Link expirado</h1>
       <p>Este link de processo não é mais válido. Peça um novo ao recrutador.</p>
     </div>
 
     <template v-else>
       <header class="proc__top">
-        <div class="proc__logo">Vitrine<span>Pro</span></div>
+        <div class="proc__logo"><AppLogo /></div>
         <p class="proc__subtitle">
           Processo seletivo — <strong>{{ snap.vaga?.title ?? 'Vaga' }}</strong>
           <span v-if="snap.vaga?.location"> · {{ snap.vaga.location }}</span>
@@ -146,7 +146,7 @@ useSeoMeta({
       </main>
 
       <footer class="proc__footer">
-        Gerado por VitrinePro · Snapshot somente leitura
+        Gerado por FechaVaga · Snapshot somente leitura
       </footer>
     </template>
   </div>
@@ -154,8 +154,7 @@ useSeoMeta({
 
 <style scoped>
 .proc { max-width: 760px; margin: 0 auto; padding: var(--sp-8) var(--sp-5) var(--sp-16); min-height: 100vh; }
-.proc__logo { font-family: var(--font-display); font-size: var(--text-18); font-weight: 700; color: var(--ink-900); }
-.proc__logo span { color: var(--brand-600); }
+.proc__logo { display: inline-flex; }
 
 .proc__expired { text-align: center; padding-top: 18vh; display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); }
 .proc__expired p { color: var(--ink-500); max-width: 360px; }

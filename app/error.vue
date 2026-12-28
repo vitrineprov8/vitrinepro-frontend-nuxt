@@ -28,7 +28,7 @@ useSeoMeta({ title: is410.value ? 'Conteúdo removido' : 'Página não encontrad
 <template>
   <div class="err">
     <header class="err__top">
-      <NuxtLink to="/" class="err__logo" @click.prevent="irHome">Vitrine<span>Pro</span></NuxtLink>
+      <NuxtLink to="/" class="err__logo" @click.prevent="irHome"><AppLogo /></NuxtLink>
     </header>
 
     <main class="err__body container">
@@ -69,8 +69,7 @@ useSeoMeta({ title: is410.value ? 'Conteúdo removido' : 'Página não encontrad
 <style scoped>
 .err { min-height: 100vh; display: flex; flex-direction: column; background: var(--white); }
 .err__top { height: var(--topbar-h); display: flex; align-items: center; padding: 0 var(--sp-6); border-bottom: 1px solid var(--ink-100); }
-.err__logo { font-family: var(--font-display); font-size: var(--text-18); font-weight: 700; color: var(--ink-900); }
-.err__logo span { color: var(--brand-600); }
+.err__logo { display: inline-flex; }
 .err__body { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: var(--sp-16); }
 .err__code { font-family: var(--font-display); font-size: 64px; font-weight: 700; color: var(--brand-600); line-height: 1; }
 .err__body h1 { font-size: var(--text-28); margin-top: var(--sp-4); }

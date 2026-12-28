@@ -6,7 +6,7 @@
 // numa janela anônima/outro navegador, já que cookies não são isoladas por
 // aba — abrir aqui mesmo trocaria a sessão do admin que gerou o token.
 definePageMeta({ layout: false })
-useSeoMeta({ title: 'Sessão de suporte — VitrinePro' })
+useSeoMeta({ title: 'Sessão de suporte — FechaVaga' })
 
 const route = useRoute()
 const auth = useAuthStore()

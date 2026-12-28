@@ -109,7 +109,7 @@ const tabs = computed(() => [
 
 useSeoMeta({
   title: () => profile.value ? `${fullName.value}${profile.value.profession ? ` — ${profile.value.profession}` : ''}` : 'Perfil não encontrado',
-  description: () => profile.value?.bio?.slice(0, 160) ?? 'Perfil profissional no VitrinePro.',
+  description: () => profile.value?.bio?.slice(0, 160) ?? 'Perfil profissional no FechaVaga.',
 })
 </script>
 

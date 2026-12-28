@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// T01 — Home marketing (VitrinePro). Spec: design-spec/01_SITE_PUBLICO_E_AUTH.md §T01
+// T01 — Home marketing (FechaVaga). Spec: design-spec/01_SITE_PUBLICO_E_AUTH.md §T01
 import type { Vaga, PaginatedResult } from '~/types/vaga'
 
 useSeoMeta({

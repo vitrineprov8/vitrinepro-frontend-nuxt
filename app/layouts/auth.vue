@@ -5,7 +5,7 @@
 <template>
   <div class="auth">
     <div class="auth__form">
-      <NuxtLink to="/" class="auth__logo">Vitrine<span>Pro</span></NuxtLink>
+      <NuxtLink to="/" class="auth__logo"><AppLogo :height="32" /></NuxtLink>
       <div class="auth__content"><slot /></div>
     </div>
     <aside class="auth__panel">
@@ -20,8 +20,7 @@
 <style scoped>
 .auth { min-height: 100vh; display: grid; grid-template-columns: 480px 1fr; background: var(--white); }
 .auth__form { padding: var(--sp-10); display: flex; flex-direction: column; }
-.auth__logo { font-family: var(--font-display); font-size: var(--text-22); font-weight: 700; color: var(--ink-900); }
-.auth__logo span { color: var(--brand-600); }
+.auth__logo { display: inline-flex; margin-bottom: var(--sp-6); }
 .auth__content { flex: 1; display: flex; flex-direction: column; justify-content: center; max-width: 360px; margin-inline: auto; width: 100%; }
 .auth__panel {
   background: var(--ink-900); color: var(--white);

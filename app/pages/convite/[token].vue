@@ -3,7 +3,7 @@
 // GET /public/team-invite/:token é público (sem auth) — mostra quem convidou e para qual e-mail.
 // POST /team-invite/:token/accept exige login com o MESMO e-mail do convite.
 definePageMeta({ layout: false })
-useSeoMeta({ title: 'Convite de time — VitrinePro', robots: 'noindex' })
+useSeoMeta({ title: 'Convite de time — FechaVaga', robots: 'noindex' })
 
 const route = useRoute()
 const api = useApi()
@@ -75,7 +75,7 @@ onMounted(() => {
 /**
  * Leva direto para o workspace do TIME aceito.
  * Antes ia para `/app`, que redireciona por persona e acabava despejando a
- * pessoa em `/app/candidato` ou na tela "Como você quer usar o VitrinePro?" —
+ * pessoa em `/app/candidato` ou na tela "Como você quer usar o FechaVaga?" —
  * escolha de perfil que nada tem a ver com o convite que ela acabou de aceitar.
  */
 async function irParaOTime() {
@@ -99,7 +99,7 @@ function goAuth(path: 'login' | 'cadastro') {
 <template>
   <div class="invite">
     <div class="invite__card">
-      <span class="invite__logo">Vitrine<span>Pro</span></span>
+      <span class="invite__logo"><AppLogo /></span>
 
       <template v-if="!invite">
         <div class="invite__icon invite__icon--err">!</div>
@@ -171,8 +171,7 @@ function goAuth(path: 'login' | 'cadastro') {
   background: var(--white); border: 1px solid var(--ink-100); border-radius: var(--radius-card, 12px);
   box-shadow: var(--shadow-md); padding: var(--sp-6); max-width: 440px; width: 100%; text-align: center;
 }
-.invite__logo { font-family: var(--font-display); font-weight: 700; font-size: var(--text-18); color: var(--ink-900); }
-.invite__logo span { color: var(--brand-600); }
+.invite__logo { display: flex; justify-content: center; margin-bottom: var(--sp-4); }
 .invite__card h1 { font-size: var(--text-20); margin: var(--sp-4) 0 var(--sp-2); }
 .invite__lead { font-size: var(--text-14); color: var(--ink-700); line-height: 1.6; }
 .invite__email { font-size: var(--text-13); color: var(--ink-500); margin-top: var(--sp-2); }

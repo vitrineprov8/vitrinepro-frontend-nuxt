@@ -49,7 +49,7 @@ const transparent = computed(() => overHero.value && !scrolled.value && !menuOpe
   <div class="mkt">
     <header class="mkt__topbar" :class="{ 'mkt__topbar--solid': !transparent }">
       <div class="container mkt__topbar-inner">
-        <NuxtLink to="/" class="mkt__logo">Vitrine<span>Pro</span></NuxtLink>
+        <NuxtLink to="/" class="mkt__logo"><AppLogo light /></NuxtLink>
         <nav class="mkt__nav">
           <NuxtLink v-for="l in navLinks" :key="l.to" :to="l.to">{{ l.label }}</NuxtLink>
         </nav>
@@ -95,7 +95,7 @@ const transparent = computed(() => overHero.value && !scrolled.value && !menuOpe
     <footer class="mkt__footer">
       <div class="container mkt__footer-top">
         <div class="mkt__footer-brand">
-          <NuxtLink to="/" class="mkt__logo">Vitrine<span>Pro</span></NuxtLink>
+          <NuxtLink to="/" class="mkt__logo"><AppLogo light /></NuxtLink>
           <p class="mkt__footer-tag">O hub do recrutador brasileiro.</p>
         </div>
         <div class="mkt__footer-cols">
@@ -127,7 +127,7 @@ const transparent = computed(() => overHero.value && !scrolled.value && !menuOpe
         </div>
       </div>
       <div class="container mkt__footer-bottom">
-        <p>© {{ new Date().getFullYear() }} VitrinePro · fechavaga.com.br</p>
+        <p>© {{ new Date().getFullYear() }} FechaVaga · fechavaga.com.br</p>
         <UiBadge variant="outline">🔒 Conforme LGPD</UiBadge>
       </div>
     </footer>
@@ -144,8 +144,7 @@ const transparent = computed(() => overHero.value && !scrolled.value && !menuOpe
 }
 .mkt__topbar--solid { background: var(--ink-900); box-shadow: var(--shadow-sm); }
 .mkt__topbar-inner { display: flex; align-items: center; gap: var(--sp-8); height: var(--topbar-h); }
-.mkt__logo { font-family: var(--font-display); font-size: var(--text-18); font-weight: 700; color: var(--white); }
-.mkt__logo span { color: var(--brand-600); }
+.mkt__logo { display: inline-flex; }
 .mkt__nav { display: flex; gap: var(--sp-5); flex: 1; }
 .mkt__nav a { color: var(--ink-300); font-size: var(--text-14); }
 .mkt__nav a:hover { color: var(--white); text-decoration: none; }

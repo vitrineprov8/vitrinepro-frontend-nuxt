@@ -28,7 +28,7 @@ function render(slug: string): string | null {
   const linhas: string[] = [
     `# ${g.titulo}`,
     '',
-    `> ${g.subtitulo} — guia de uso do VitrinePro para quem diz "${g.persona}".`,
+    `> ${g.subtitulo} — guia de uso do FechaVaga para quem diz "${g.persona}".`,
     '',
     `**Tempo de leitura:** ~${g.minutos} minutos · **Passos:** ${g.passos.length}`,
     '',
@@ -53,7 +53,7 @@ function render(slug: string): string | null {
     '',
     '---',
     '',
-    'VitrinePro — plataforma brasileira de recrutamento que conecta empresas, '
+    'FechaVaga — plataforma brasileira de recrutamento que conecta empresas, '
     + 'recrutadores independentes (hunters), consultorias e candidatos.',
     '',
   )

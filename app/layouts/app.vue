@@ -122,7 +122,7 @@ const isAdminWorkspace = computed(() => route.path.startsWith('/app/admin'))
   <div class="shell">
     <div v-if="sidebarOpen" class="shell__sidebar-backdrop" @click="sidebarOpen = false" />
     <aside class="shell__sidebar" :class="{ 'shell__sidebar--open': sidebarOpen }">
-      <NuxtLink to="/app" class="shell__logo">Vitrine<span>Pro</span></NuxtLink>
+      <NuxtLink to="/app" class="shell__logo"><AppLogo light /></NuxtLink>
       <nav class="shell__nav">
         <NuxtLink
           v-for="item in nav" :key="item.to" :to="item.to"
@@ -227,8 +227,7 @@ const isAdminWorkspace = computed(() => route.path.startsWith('/app/admin'))
   display: flex; flex-direction: column; padding: var(--sp-5) var(--sp-3);
   position: sticky; top: 0; height: 100vh; flex-shrink: 0;
 }
-.shell__logo { font-family: var(--font-display); font-weight: 700; font-size: var(--text-18); color: var(--white); padding: 0 var(--sp-3) var(--sp-5); }
-.shell__logo span { color: var(--brand-600); }
+.shell__logo { display: inline-flex; padding: 0 var(--sp-3) var(--sp-5); }
 .shell__nav { display: flex; flex-direction: column; gap: 2px; }
 .shell__nav-item {
   color: var(--ink-300); padding: var(--sp-2) var(--sp-3); border-radius: var(--radius-input);

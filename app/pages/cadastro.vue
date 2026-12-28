@@ -168,7 +168,7 @@ function oauth(provider: 'google' | 'linkedin') {
     <UiStepper :steps="stepperItems" :current="step" class="cadastro__stepper" />
 
     <template v-if="step === 0">
-      <h2>Como você quer usar o VitrinePro?</h2>
+      <h2>Como você quer usar o FechaVaga?</h2>
       <p class="text-secondary">Você pode mudar isso depois nas configurações da conta.</p>
 
       <div class="cadastro__personas">

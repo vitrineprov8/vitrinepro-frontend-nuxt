@@ -57,7 +57,7 @@ async function reenviar() {
     <template v-else-if="state === 'success'">
       <div class="verificar__icon verificar__icon--ok">✓</div>
       <h2>E-mail confirmado!</h2>
-      <p class="text-secondary">Sua conta está verificada. Você já pode aproveitar a VitrinePro.</p>
+      <p class="text-secondary">Sua conta está verificada. Você já pode aproveitar a FechaVaga.</p>
       <UiButton block @click="navigateTo('/app')">Ir para o app</UiButton>
     </template>
 

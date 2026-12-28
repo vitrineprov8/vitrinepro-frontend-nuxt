@@ -10,7 +10,7 @@ if (!seg) {
 
 useSeoMeta({
   title: `Vagas de ${VAGA_SEGMENT_LABEL[seg]}`,
-  description: `Vagas abertas de ${VAGA_SEGMENT_LABEL[seg]} no VitrinePro. Filtre por cidade, tipo de contrato e modelo de trabalho.`,
+  description: `Vagas abertas de ${VAGA_SEGMENT_LABEL[seg]} no FechaVaga. Filtre por cidade, tipo de contrato e modelo de trabalho.`,
 })
 </script>
 
