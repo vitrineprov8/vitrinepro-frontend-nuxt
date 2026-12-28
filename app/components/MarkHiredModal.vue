@@ -105,7 +105,7 @@ async function confirmar() {
 
       <div class="mh__fields">
         <UiDatepicker v-model="startDate" label="Data de início" />
-        <UiCurrencyInput v-model="finalSalary" label="Salário final" required />
+        <UiCurrencyInput v-model="finalSalary" label="Salário mensal final (1º salário)" required />
         <UiSelect v-model="regime" :options="regimeOptions" label="Regime" />
       </div>
 

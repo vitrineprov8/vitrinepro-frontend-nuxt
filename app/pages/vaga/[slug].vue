@@ -140,9 +140,9 @@ function feeLabel(v: Vaga | null | undefined) {
   if (!v) return null
   const pct = Number(v.feePercent) || null
   const amt = Number(v.feeAmount) || null
-  if (amt != null && pct != null) return `${moeda(amt)} (${pct}% do salário)`
+  if (amt != null && pct != null) return `${moeda(amt)} (${pct}% do 1º salário)`
   if (amt != null) return moeda(amt)
-  if (pct != null) return `${pct}% do salário`
+  if (pct != null) return `${pct}% do 1º salário`
   return null
 }
 const hunterFeeLabel = computed(() => feeLabel(vaga.value))

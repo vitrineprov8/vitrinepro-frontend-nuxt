@@ -286,7 +286,9 @@ function irPipeline() {
             <UiCurrencyInput v-model="salaryMin" label="Salário mín." />
             <UiCurrencyInput v-model="salaryMax" label="Salário máx." />
           </div>
-          <UiDatepicker v-model="deadline" label="Prazo (deadline)" />
+          <p class="editor__hint">Opcional. Aparece na vaga publicada; em branco, mostramos “Salário a combinar”.</p>
+          <UiDatepicker v-model="deadline" label="Prazo para candidaturas" />
+          <p class="editor__hint">Opcional. A partir desta data, a vaga sai da busca e não recebe mais candidaturas. O aviso de encerramento aparece na vaga nos últimos 7 dias.</p>
           <UiInput v-model="contactEmail" label="E-mail de contato" type="email" />
         </UiCard>
 
@@ -301,7 +303,7 @@ function irPipeline() {
               <UiInput v-model="feePercentStr" label="Fee (%)" type="number" placeholder="Ex.: 50" />
               <UiCurrencyInput v-model="feeAmount" label="Fee fixo (R$)" />
             </div>
-            <p class="editor__hint">Informe ao menos um dos dois — % é aplicado sobre o salário contratado.</p>
+            <p class="editor__hint">A % é calculada sobre o 1º salário do candidato contratado, não sobre a faixa anunciada. Informe ao menos um dos dois; se preencher ambos, vale a %. O fee aparece na vaga publicada e só é cobrado em contratações via hunter.</p>
             <div class="editor__salary">
               <UiInput v-model="maxHuntersStr" label="Máx. hunters aceitos" type="number" placeholder="5" />
               <UiInput v-model="exclusivityDaysStr" label="Exclusividade (dias)" type="number" placeholder="90" />
@@ -398,6 +400,7 @@ function irPipeline() {
 .editor__textarea { width: 100%; border: 1px solid var(--ink-300); border-radius: var(--radius-input); padding: var(--sp-3); font-family: var(--font-ui); font-size: var(--text-14); resize: vertical; }
 .editor__textarea:focus { outline: none; border-color: var(--brand-600); box-shadow: 0 0 0 3px var(--brand-100); }
 .editor__hint { font-size: var(--text-12); color: var(--ink-500); }
+.editor__side .editor__hint { margin: calc(var(--sp-2) * -1) 0 var(--sp-3); }
 .editor__side { display: flex; flex-direction: column; gap: var(--sp-4); }
 .editor__card-title { font-size: var(--text-14); color: var(--ink-500); margin-bottom: var(--sp-3); }
 .editor__side :deep(.field) { margin-bottom: var(--sp-3); }
