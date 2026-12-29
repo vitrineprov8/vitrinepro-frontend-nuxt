@@ -5,7 +5,7 @@ import { Eye, EyeOff, AlertCircle } from 'lucide-vue-next'
 const props = withDefaults(defineProps<{
   modelValue?: string
   label?: string
-  type?: 'text' | 'email' | 'password' | 'tel' | 'number' | 'url'
+  type?: 'text' | 'email' | 'password' | 'tel' | 'number' | 'url' | 'date'
   placeholder?: string
   helper?: string
   error?: string

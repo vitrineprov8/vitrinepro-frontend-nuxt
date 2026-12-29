@@ -36,6 +36,7 @@ export interface CheckoutResult {
   priceBRL: number
   discountBRL: number
   totalBRL: number
+  durationDays?: number
   couponValid: boolean
   couponId?: string
   billingType: AsaasBillingType | null
@@ -66,9 +67,12 @@ export interface SubscriptionRecord {
 
 export interface CouponValidation {
   valid: boolean
+  /** Motivo da recusa, pronto pra exibir. */
+  message?: string
   discountType?: 'PERCENT' | 'FIXED'
   discountValue?: number
-  ownerId?: string | null
+  plan?: PlanTier | null
+  durationDays?: number | null
 }
 
 export const PLAN_TIER_ORDER: PlanTier[] = ['FREE', 'RECRUITER', 'TEAM', 'ENTERPRISE']

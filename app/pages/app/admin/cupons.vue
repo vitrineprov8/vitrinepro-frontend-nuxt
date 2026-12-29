@@ -3,6 +3,8 @@
 // existia) + tab "Cupons de campanha" (CRUD novo desta rodada, migração
 // A5CouponCampaigns1750100000000 adicionou validade/limite de usos).
 import type { AdminCouponRedemption, AdminCouponCampaign, DiscountType } from '~/types/admin'
+import type { PlanTier } from '~/stores/auth'
+import type { PlanInfo } from '~/types/subscription'
 import type { TableColumn } from '~/components/ui/Table.vue'
 
 interface CampaignsResponse { data: AdminCouponCampaign[], total: number, page: number, lastPage: number }
@@ -69,21 +71,59 @@ const campaigns = computed<AdminCouponCampaign[]>(() => campResp.value?.data ?? 
 const campColumns: TableColumn[] = [
   { key: 'code', label: 'Código' },
   { key: 'discount', label: 'Desconto' },
+  { key: 'plan', label: 'Plano' },
   { key: 'validity', label: 'Validade' },
   { key: 'usage', label: 'Uso', align: 'right' },
   { key: 'isActive', label: 'Status', align: 'center' },
   { key: 'actions', label: '', align: 'right' },
 ]
 
+const { data: plans } = await useAsyncData('admin-coupon-plans', () =>
+  api.get<PlanInfo[]>('/plans').catch(() => []))
+const paidPlans = computed(() => (plans.value ?? []).filter(p => p.tier !== 'FREE'))
+function planName(tier: PlanTier | null) {
+  return tier ? paidPlans.value.find(p => p.tier === tier)?.name ?? tier : 'Todos'
+}
+
 const editingCampaign = ref<AdminCouponCampaign | null>(null)
 const creating = ref(false)
-const form = ref({ code: '', discountType: 'PERCENT' as DiscountType, discountValue: '', validFrom: '', validUntil: '', usageLimit: '' })
+const emptyForm = () => ({
+  code: '', discountType: 'PERCENT' as DiscountType, discountValue: '', plan: '' as PlanTier | 'ALL' | '',
+  durationDays: '', validFrom: '', validUntil: '', usageLimit: '',
+})
+const form = ref(emptyForm())
+
+const planOptions = computed(() => [
+  { value: 'ALL', label: 'Todos os planos pagos' },
+  ...paidPlans.value.map(p => ({ value: p.tier, label: `${p.name} (R$ ${p.priceBRL.toLocaleString('pt-BR')}/mês)` })),
+])
+
+/** Cupom que zera o valor: espelha `assertCampaignRules` do backend, que é quem decide. */
+const isFreeCoupon = computed(() => {
+  const value = Number(form.value.discountValue)
+  if (!value) return false
+  if (form.value.discountType === 'PERCENT') return value >= 100
+  const prices = paidPlans.value.filter(p => form.value.plan === 'ALL' || !form.value.plan || p.tier === form.value.plan).map(p => p.priceBRL)
+  return prices.length > 0 && value >= Math.min(...prices)
+})
+const planError = computed(() =>
+  isFreeCoupon.value && form.value.plan === 'ALL' ? 'Cupom que zera o valor precisa ser de um plano só.' : '')
+const valueError = computed(() =>
+  form.value.discountType === 'PERCENT' && Number(form.value.discountValue) > 100 ? 'O máximo é 100%.' : '')
+const canSave = computed(() =>
+  !!form.value.code.trim() && Number(form.value.discountValue) > 0 && !!form.value.plan
+  && !planError.value && !valueError.value && (!isFreeCoupon.value || Number(form.value.usageLimit) > 0))
+
+// Datas no fuso de Brasília: "válido até 31/12" vale até o fim do dia 31.
+function toDateInput(iso: string | null) {
+  return iso ? new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }) : ''
+}
 const savingCampaign = ref(false)
 
 function openCreate() {
   editingCampaign.value = null
   creating.value = true
-  form.value = { code: '', discountType: 'PERCENT', discountValue: '', validFrom: '', validUntil: '', usageLimit: '' }
+  form.value = emptyForm()
 }
 function openEditCampaign(c: AdminCouponCampaign) {
   editingCampaign.value = c
@@ -91,9 +131,11 @@ function openEditCampaign(c: AdminCouponCampaign) {
   form.value = {
     code: c.code,
     discountType: c.discountType,
-    discountValue: String(c.discountValue),
-    validFrom: c.validFrom ? c.validFrom.slice(0, 10) : '',
-    validUntil: c.validUntil ? c.validUntil.slice(0, 10) : '',
+    discountValue: String(Number(c.discountValue)),
+    plan: c.plan ?? 'ALL',
+    durationDays: c.durationDays != null ? String(c.durationDays) : '',
+    validFrom: toDateInput(c.validFrom),
+    validUntil: toDateInput(c.validUntil),
     usageLimit: c.usageLimit != null ? String(c.usageLimit) : '',
   }
 }
@@ -104,16 +146,19 @@ const discountTypeOptions = [
 ]
 
 async function salvarCampanha() {
-  if (!form.value.code.trim() || !form.value.discountValue) return
+  if (!canSave.value) return
   savingCampaign.value = true
   try {
     const body = {
       code: form.value.code.trim().toUpperCase(),
       discountType: form.value.discountType,
       discountValue: Number(form.value.discountValue),
-      validFrom: form.value.validFrom || undefined,
-      validUntil: form.value.validUntil || undefined,
-      usageLimit: form.value.usageLimit ? Number(form.value.usageLimit) : undefined,
+      plan: form.value.plan === 'ALL' ? null : form.value.plan,
+      durationDays: isFreeCoupon.value && form.value.durationDays ? Number(form.value.durationDays) : null,
+      // null (e não undefined) pra que apagar o campo na edição remova a restrição
+      validFrom: form.value.validFrom ? `${form.value.validFrom}T00:00:00-03:00` : null,
+      validUntil: form.value.validUntil ? `${form.value.validUntil}T23:59:59-03:00` : null,
+      usageLimit: form.value.usageLimit ? Number(form.value.usageLimit) : null,
     }
     if (editingCampaign.value) {
       await api.patch(`/admin/coupons/campaigns/${editingCampaign.value.id}`, body)
@@ -197,6 +242,10 @@ async function toggleCampanha(c: AdminCouponCampaign) {
         <template #cell-discount="{ row }">
           {{ discountLabel((row as AdminCouponCampaign).discountType, (row as AdminCouponCampaign).discountValue) }}
         </template>
+        <template #cell-plan="{ row }">
+          {{ planName((row as AdminCouponCampaign).plan) }}
+          <span v-if="(row as AdminCouponCampaign).durationDays" class="cup__muted">· {{ (row as AdminCouponCampaign).durationDays }} dias</span>
+        </template>
         <template #cell-validity="{ row }">
           <span class="cup__muted">{{ fmt((row as AdminCouponCampaign).validFrom) }} — {{ fmt((row as AdminCouponCampaign).validUntil) }}</span>
         </template>
@@ -233,17 +282,29 @@ async function toggleCampanha(c: AdminCouponCampaign) {
         <UiInput v-model="form.code" label="Código" placeholder="Ex.: BLACKFRIDAY30" required />
         <div class="cup__form-row">
           <UiSelect v-model="form.discountType" :options="discountTypeOptions" label="Tipo de desconto" />
-          <UiInput v-model="form.discountValue" type="number" label="Valor" placeholder="30" required />
+          <UiInput v-model="form.discountValue" type="number" label="Valor" placeholder="30" :error="valueError" required />
         </div>
+        <UiSelect
+          :model-value="form.plan || null" :options="planOptions" label="Plano" placeholder="Escolha o plano"
+          :error="planError" required @update:model-value="form.plan = ($event ?? '') as PlanTier | 'ALL' | ''"
+        />
+        <UiInput
+          v-if="isFreeCoupon" v-model="form.durationDays" type="number" label="Dias de acesso grátis" placeholder="30"
+          helper="De 1 a 365. Em branco, vale 30 dias."
+        />
         <div class="cup__form-row">
-          <UiInput v-model="form.validFrom" type="text" label="Válido a partir de (opcional)" placeholder="AAAA-MM-DD" />
-          <UiInput v-model="form.validUntil" type="text" label="Válido até (opcional)" placeholder="AAAA-MM-DD" />
+          <UiInput v-model="form.validFrom" type="date" label="Válido a partir de (opcional)" placeholder="AAAA-MM-DD" />
+          <UiInput v-model="form.validUntil" type="date" label="Válido até (opcional)" placeholder="AAAA-MM-DD" />
         </div>
-        <UiInput v-model="form.usageLimit" type="number" label="Limite de usos (opcional)" placeholder="Ilimitado" />
+        <UiInput
+          v-model="form.usageLimit" type="number" :required="isFreeCoupon"
+          :label="isFreeCoupon ? 'Limite de usos' : 'Limite de usos (opcional)'" :placeholder="isFreeCoupon ? 'Ex.: 30' : 'Ilimitado'"
+          :helper="isFreeCoupon ? 'Obrigatório em cupom grátis. Cada conta usa uma vez.' : 'Cada conta usa uma vez.'"
+        />
       </div>
       <template #footer>
         <UiButton variant="ghost" @click="creating = false">Cancelar</UiButton>
-        <UiButton :loading="savingCampaign" :disabled="!form.code.trim() || !form.discountValue" @click="salvarCampanha">
+        <UiButton :loading="savingCampaign" :disabled="!canSave" @click="salvarCampanha">
           Salvar
         </UiButton>
       </template>

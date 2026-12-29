@@ -6,7 +6,7 @@
 // página é a UI que faltava. Sucesso: tela cheia de check verde. Falha de
 // cartão: alert vermelho com o motivo do gateway.
 import type { PlanTier } from '~/stores/auth'
-import type { AsaasBillingType, CheckoutPayload, CheckoutResult, PlanInfo, SubscriptionRecord } from '~/types/subscription'
+import type { AsaasBillingType, CheckoutPayload, CheckoutResult, CouponValidation, PlanInfo, SubscriptionRecord } from '~/types/subscription'
 
 definePageMeta({ layout: 'app', middleware: 'auth' })
 useSeoMeta({ title: 'Finalizar assinatura' })
@@ -32,7 +32,7 @@ const addressNumber = ref(auth.user?.billingAddressNumber ?? '')
 
 // ── Cupom ─────────────────────────────────────────────────────────────────
 const couponInput = ref((route.query.cupom as string) ?? '')
-const couponApplied = ref<{ code: string, discountBRL: number } | null>(null)
+const couponApplied = ref<{ code: string, discountBRL: number, durationDays: number } | null>(null)
 const couponError = ref('')
 const couponChecking = ref(false)
 
@@ -47,16 +47,17 @@ async function aplicarCupom() {
   couponChecking.value = true
   couponError.value = ''
   try {
-    const res = await api.get<{ valid: boolean, discountType?: string, discountValue?: number }>(
+    const res = await api.get<CouponValidation>(
       `/coupons/${encodeURIComponent(couponInput.value.trim().toUpperCase())}/validate`,
+      { plan: selectedPlan.value.tier },
     )
     if (!res.valid) {
-      couponError.value = 'Cupom inválido ou expirado.'
+      couponError.value = res.message ?? 'Cupom inválido ou expirado.'
       couponApplied.value = null
       return
     }
     const discountBRL = computeDiscount(selectedPlan.value.priceBRL, res.discountType, res.discountValue)
-    couponApplied.value = { code: couponInput.value.trim().toUpperCase(), discountBRL }
+    couponApplied.value = { code: couponInput.value.trim().toUpperCase(), discountBRL, durationDays: res.durationDays ?? 30 }
   }
   catch {
     couponError.value = 'Não foi possível validar o cupom.'
@@ -76,6 +77,7 @@ const totalBRL = computed(() => {
   if (!selectedPlan.value) return 0
   return Math.max(0, selectedPlan.value.priceBRL - (couponApplied.value?.discountBRL ?? 0))
 })
+const isFree = computed(() => !!couponApplied.value && totalBRL.value <= 0)
 function fmtBRL(n: number) {
   return n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }
@@ -104,7 +106,7 @@ function validarFormulario(): string | null {
   if (!cpfCnpj.value.trim()) return 'Informe seu CPF ou CNPJ.'
   if (!postalCode.value.trim()) return 'Informe o CEP.'
   if (!addressNumber.value.trim()) return 'Informe o número do endereço.'
-  if (billingType.value === 'CREDIT_CARD') {
+  if (billingType.value === 'CREDIT_CARD' && !isFree.value) {
     if (!cardHolder.value.trim() || !cardNumber.value.trim() || !cardExpiryMonth.value.trim()
       || !cardExpiryYear.value.trim() || !cardCcv.value.trim()) {
       return 'Preencha todos os dados do cartão.'
@@ -123,12 +125,12 @@ async function finalizar() {
   try {
     const payload: CheckoutPayload = {
       plan: selectedPlan.value.tier,
-      billingType: billingType.value,
+      billingType: isFree.value ? 'PIX' : billingType.value,
       cpfCnpj: cpfCnpj.value.trim(),
       postalCode: postalCode.value.trim(),
       addressNumber: addressNumber.value.trim(),
       ...(couponApplied.value ? { couponCode: couponApplied.value.code } : {}),
-      ...(billingType.value === 'CREDIT_CARD'
+      ...(billingType.value === 'CREDIT_CARD' && !isFree.value
         ? {
             creditCard: {
               holderName: cardHolder.value.trim(),
@@ -218,6 +220,7 @@ const successBullets = computed(() => selectedPlan.value?.features?.slice(0, 3) 
     <div v-else-if="phase === 'success'" class="checkout__success">
       <div class="checkout__success-icon">✓</div>
       <h1>Plano {{ selectedPlan?.name }} ativo! 🎉</h1>
+      <p v-if="result?.durationDays" class="text-secondary">{{ result.durationDays }} dias grátis, sem cobrança.</p>
       <ul v-if="successBullets.length" class="checkout__success-bullets">
         <li v-for="b in successBullets" :key="b">{{ b }}</li>
       </ul>
@@ -265,7 +268,7 @@ const successBullets = computed(() => selectedPlan.value?.features?.slice(0, 3) 
           </div>
         </UiCard>
 
-        <UiCard class="checkout__section">
+        <UiCard v-if="!isFree" class="checkout__section">
           <h2>2. Pagamento</h2>
           <UiTabs v-model="billingType" :tabs="paymentTabs" />
 
@@ -316,11 +319,11 @@ const successBullets = computed(() => selectedPlan.value?.features?.slice(0, 3) 
 
           <div class="checkout__summary-total">
             <span>Total</span>
-            <span>R$ {{ fmtBRL(totalBRL) }}<span class="checkout__summary-period">/mês</span></span>
+            <span>R$ {{ fmtBRL(totalBRL) }}<span class="checkout__summary-period">{{ isFree ? ` por ${couponApplied?.durationDays} dias` : '/mês' }}</span></span>
           </div>
 
           <UiButton block size="lg" :loading="submitting" @click="finalizar">
-            Finalizar assinatura
+            {{ isFree ? 'Ativar grátis' : 'Finalizar assinatura' }}
           </UiButton>
         </UiCard>
       </aside>

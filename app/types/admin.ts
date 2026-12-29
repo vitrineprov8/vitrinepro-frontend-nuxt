@@ -79,6 +79,10 @@ export interface AdminCouponCampaign {
   validUntil: string | null
   usageLimit: number | null
   usageCount: number
+  /** Único plano em que vale; null = todos os planos pagos. */
+  plan: PlanTier | null
+  /** Dias de acesso (só cupom que zera o valor); null = 30. */
+  durationDays: number | null
   createdAt: string
 }
 
