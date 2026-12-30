@@ -9,7 +9,7 @@ useSeoMeta({
 
 const api = useApi()
 
-interface HomeStats { openVagas: number, professionals: number, companies: number }
+interface HomeStats { openVagas: number, externalVagas?: number, professionals: number, companies: number }
 
 // Vagas em destaque — dados REAIS de GET /vagas; cai para mock se vier vazio/offline.
 const { data: vagasResp } = await useAsyncData('home-vagas-destaque', () =>
@@ -28,7 +28,7 @@ const vagasMock: Vaga[] = [
 const usandoVagasMock = computed(() => !(vagasResp.value?.data?.length))
 const vagas = computed<Vaga[]>(() => vagasResp.value?.data?.length ? vagasResp.value.data : vagasMock)
 
-// Contadores públicos — REAIS de GET /stats/home (gap B12 parcial); mock se offline/zerado.
+// Contadores públicos — REAIS de GET /stats/home (gap B12 parcial).
 const { data: statsResp } = await useAsyncData('home-stats', () =>
   api.get<HomeStats>('/stats/home').catch(() => null),
 )
@@ -39,25 +39,17 @@ function rolar(dir: 1 | -1) {
   trilho.value?.scrollBy({ left: dir * 320, behavior: 'smooth' })
 }
 
-// --- Prova social: contadores REAIS de /stats/home; mock se offline/zerado. ---
+// --- Prova social: só números reais de /stats/home. Sem dados, a seção some. ---
 // (fees pagos / placements / hunters verificados dependem de B8/B9/B11 e ficam de fora por ora)
-const statsMock = computed(() => !statsResp.value
-  || (statsResp.value.openVagas + statsResp.value.professionals + statsResp.value.companies) === 0)
-
 const metas = computed(() => {
   const s = statsResp.value
-  if (!statsMock.value && s) {
-    return [
-      { alvo: s.openVagas, prefixo: '', sufixo: '', label: 'vagas abertas' },
-      { alvo: s.professionals, prefixo: '', sufixo: '', label: 'profissionais na plataforma' },
-      { alvo: s.companies, prefixo: '', sufixo: '', label: 'empresas contratando' },
-    ]
-  }
+  if (!s) return []
   return [
-    { alvo: 4200, prefixo: '', sufixo: '+', label: 'vagas abertas' },
-    { alvo: 18500, prefixo: '', sufixo: '+', label: 'profissionais na plataforma' },
-    { alvo: 1200, prefixo: '', sufixo: '+', label: 'empresas contratando' },
-  ]
+    // Mesmo total da página /vagas: as nossas mais as externas ligadas.
+    { alvo: s.openVagas + (s.externalVagas ?? 0), label: 'vagas disponíveis' },
+    { alvo: s.professionals, label: 'profissionais na plataforma' },
+    { alvo: s.companies, label: 'empresas contratando' },
+  ].filter(m => m.alvo > 0)
 })
 const valores = ref(metas.value.map(() => 0))
 function animarContadores() {
@@ -135,10 +127,10 @@ const depoimentos = [
     </section>
 
     <!-- 2. PROVA SOCIAL (mock B12) -->
-    <section ref="provaRef" class="prova">
+    <section v-if="metas.length" ref="provaRef" class="prova">
       <div class="container prova__inner">
         <div v-for="(m, i) in metas" :key="m.label" class="prova__item">
-          <span class="prova__num">{{ m.prefixo }}{{ fmtNum(valores[i] ?? 0) }}{{ m.sufixo }}</span>
+          <span class="prova__num">{{ fmtNum(valores[i] ?? 0) }}</span>
           <span class="prova__label">{{ m.label }}</span>
         </div>
       </div>
