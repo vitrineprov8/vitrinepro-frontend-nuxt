@@ -199,6 +199,15 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  /**
+   * Conclui como empresa um cadastro feito por Google/LinkedIn (/auth/empresa).
+   * Lança erro: 403 com `code`/`message` se a conta não pode virar empresa,
+   * 409 se já é.
+   */
+  async function setupCompany(payload: { companyName: string, companyIndustry?: string }) {
+    user.value = await api.post<User>('/profile/me/company-setup', payload)
+  }
+
   function logout() {
     api.token.value = null
     user.value = null
@@ -235,5 +244,5 @@ export const useAuthStore = defineStore('auth', () => {
     await api.post('/auth/change-password', { currentPassword, newPassword })
   }
 
-  return { user, loading, isAuthenticated, isAdmin, effectivePlan, fetchMe, syncMe, login, verifyTwoFactor, loginWithToken, register, logout, setActiveContext, forgotPassword, resetPassword, changePassword, activatePersona }
+  return { user, loading, isAuthenticated, isAdmin, effectivePlan, fetchMe, syncMe, login, verifyTwoFactor, loginWithToken, register, logout, setActiveContext, forgotPassword, resetPassword, changePassword, activatePersona, setupCompany }
 })

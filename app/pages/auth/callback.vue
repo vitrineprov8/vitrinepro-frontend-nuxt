@@ -27,6 +27,12 @@ onMounted(async () => {
       localStorage.setItem('vp_last_workspace', `/app/${persona}`)
       localStorage.removeItem('vp_persona_choice')
     }
+    else if (persona === 'empresa') {
+      // Conta empresa exige nome da empresa: /auth/empresa pede e converte (ou
+      // explica por que não dá, se este e-mail já tinha outra conta).
+      if (!auth.user.isCompany) return navigateTo('/auth/empresa', { replace: true })
+      localStorage.removeItem('vp_persona_choice')
+    }
 
     navigateTo(safeInternalPath(route.query.redirect))
   }

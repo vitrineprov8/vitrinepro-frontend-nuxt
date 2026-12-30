@@ -18,19 +18,6 @@ const personas: { value: Persona, icon: string, title: string, description: stri
   { value: 'candidato', icon: '👤', title: 'Sou profissional', description: 'Monte seu portfólio e candidate-se a vagas' },
 ]
 
-// TODO(backend B12/setor): lista estática — não há endpoint de segmentos cadastrado
-const industryOptions = [
-  { value: 'tecnologia', label: 'Tecnologia' },
-  { value: 'saude', label: 'Saúde' },
-  { value: 'varejo', label: 'Varejo' },
-  { value: 'financeiro', label: 'Financeiro' },
-  { value: 'educacao', label: 'Educação' },
-  { value: 'industrial', label: 'Industrial' },
-  { value: 'logistica', label: 'Logística' },
-  { value: 'marketing', label: 'Marketing' },
-  { value: 'outro', label: 'Outro' },
-]
-
 const stepperItems = [
   { label: 'Perfil', description: 'Como você vai usar' },
   { label: 'Dados', description: 'Crie sua conta' },
@@ -133,6 +120,8 @@ async function submit() {
     if (persona.value && persona.value !== 'empresa') {
       localStorage.setItem('vp_last_workspace', `/app/${persona.value}`)
     }
+    // Escolha de um OAuth iniciado e abandonado antes: já não vale.
+    localStorage.removeItem('vp_persona_choice')
 
     navigateTo(safeInternalPath(route.query.redirect))
   }
@@ -156,7 +145,9 @@ async function submit() {
 }
 
 function oauth(provider: 'google' | 'linkedin') {
-  if (persona.value && persona.value !== 'empresa') {
+  // Lida em /auth/callback: hunter/candidato ativam a persona; empresa segue
+  // para /auth/empresa, que pede os dados que o provedor não informa.
+  if (persona.value) {
     localStorage.setItem('vp_persona_choice', persona.value)
   }
   window.location.href = `${config.public.backendUrl}/auth/${provider}`
@@ -216,7 +207,7 @@ function oauth(provider: 'google' | 'linkedin') {
 
         <template v-if="persona === 'empresa'">
           <UiInput v-model="companyName" label="Nome da empresa" required :error="fieldErrors.companyName" autocomplete="organization" />
-          <UiSelect v-model="companyIndustry" label="Setor de atuação" :options="industryOptions" placeholder="Selecionar setor" />
+          <UiSelect v-model="companyIndustry" label="Setor de atuação" :options="setoresEmpresa" placeholder="Selecionar setor" />
           <UiInput
             v-model="cnpjModel" label="CNPJ (opcional)" placeholder="00.000.000/0000-00"
             helper="Usado futuramente para emissão de notas fiscais"

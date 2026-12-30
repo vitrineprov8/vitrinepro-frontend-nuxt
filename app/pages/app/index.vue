@@ -12,6 +12,11 @@ onMounted(async () => {
   // Heurística de roteamento por persona (F2 — antes mandava candidato/empresa
   // para rotas inexistentes; agora usa personas + fallback seguro).
   if (u.isCompany) return navigateTo('/app/empresa')
+  // Cadastro como empresa via Google/LinkedIn interrompido antes de informar
+  // os dados da empresa: retoma de onde parou.
+  if (!u.personas?.length && localStorage.getItem('vp_persona_choice') === 'empresa') {
+    return navigateTo('/auth/empresa')
+  }
   const last = safeInternalPath(localStorage.getItem('vp_last_workspace'), '')
   if (last) return navigateTo(last)
   if (u.personas?.includes('HUNTER')) return navigateTo('/app/hunter')
