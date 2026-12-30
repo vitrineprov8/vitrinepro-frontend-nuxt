@@ -6,6 +6,11 @@ import { VAGA_TYPE_LABEL, VAGA_WORK_MODE_LABEL, VAGA_SEGMENT_LABEL } from '~/typ
 
 const props = defineProps<{ vaga: Vaga }>()
 
+// Vaga de outro site: abre a origem em outra aba, em vez da nossa página.
+const linkAttrs = computed(() => props.vaga.external
+  ? { to: props.vaga.external.url, external: true, target: '_blank', rel: 'noopener nofollow' }
+  : { to: `/vaga/${props.vaga.slug}` })
+
 // B4 — pill de fee, mostrado quando a vaga aceita hunters e tem fee definido.
 // Atenção: `feeAmount`/`feePercent` chegam como string decimal ("0.00") e um zero
 // NÃO é "fee definido" — checar só `!= null` fazia `feeAmount:"0.00"` curto-circuitar
@@ -42,14 +47,16 @@ const segmentoLabel = computed(() => (props.vaga.segment ? VAGA_SEGMENT_LABEL[pr
 </script>
 
 <template>
-  <NuxtLink :to="`/vaga/${vaga.slug}`" class="vaga-card-link">
+  <NuxtLink v-bind="linkAttrs" class="vaga-card-link">
     <UiCard clickable>
       <div class="vaga-card__head">
         <h3 class="vaga-card__title">{{ vaga.title }}</h3>
         <UiBadge v-if="feeLabel" variant="success">{{ feeLabel }}</UiBadge>
         <UiBadge v-else-if="vaga.allowHunters" variant="success">Aceita hunters</UiBadge>
+        <UiBadge v-else-if="vaga.external" variant="info" class="vaga-card__external">Vaga externa</UiBadge>
       </div>
 
+      <p v-if="vaga.external" class="vaga-card__location">{{ vaga.external.companyName }}</p>
       <p v-if="vaga.location" class="vaga-card__location">{{ vaga.location }}</p>
 
       <div class="vaga-card__pills">
@@ -59,7 +66,8 @@ const segmentoLabel = computed(() => (props.vaga.segment ? VAGA_SEGMENT_LABEL[pr
       </div>
 
       <div class="vaga-card__foot">
-        <span v-if="salario" class="vaga-card__salary">{{ salario }}</span>
+        <span v-if="vaga.external" class="vaga-card__salary">Candidatar-se na {{ vaga.external.source }} ↗</span>
+        <span v-else-if="salario" class="vaga-card__salary">{{ salario }}</span>
         <span v-else class="vaga-card__salary vaga-card__salary--muted">Salário a combinar</span>
         <span v-if="publicada" class="vaga-card__date">{{ publicada }}</span>
       </div>
@@ -74,6 +82,7 @@ const segmentoLabel = computed(() => (props.vaga.segment ? VAGA_SEGMENT_LABEL[pr
   font-size: var(--text-16); font-weight: 600; color: var(--ink-900);
   line-height: 1.35; margin: 0;
 }
+.vaga-card__external { white-space: nowrap; flex-shrink: 0; }
 .vaga-card__location { font-size: var(--text-13); color: var(--ink-500); margin-top: var(--sp-1); }
 .vaga-card__pills { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-3); }
 .vaga-card__foot {

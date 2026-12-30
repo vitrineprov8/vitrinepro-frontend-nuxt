@@ -51,6 +51,8 @@ const apiQuery = computed<Record<string, unknown>>(() => ({
   workMode: workMode.value || undefined,
   salaryMin: salaryMin.value ?? undefined,
   order: order.value,
+  // Externas não têm fee: ficam de fora quando esse filtro está ligado.
+  includeExternal: soFee.value ? undefined : true,
 }))
 
 const { data, pending } = await useAsyncData(
@@ -122,7 +124,7 @@ useHead(() => ({
     innerHTML: JSON.stringify({
       '@context': 'https://schema.org',
       '@type': 'ItemList',
-      'itemListElement': vagas.value.map((v, i) => ({
+      'itemListElement': vagas.value.filter(v => !v.external).map((v, i) => ({
         '@type': 'ListItem',
         'position': i + 1,
         'url': `${frontendUrl}/vaga/${v.slug}`,

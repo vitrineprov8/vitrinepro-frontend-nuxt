@@ -55,6 +55,17 @@ export interface Vaga {
   assignedToId?: string | null
   /** T-T03 — presente em GET /vagas/me (join enxuto, sem passwordHash). */
   assignedTo?: VagaAssignee | null
+  /**
+   * Vaga de outro site (só com `includeExternal` em GET /vagas/radar). Não tem
+   * página nem candidatura aqui: o card leva direto para `url`.
+   */
+  external?: VagaExternal
+}
+
+export interface VagaExternal {
+  url: string
+  companyName: string
+  source: string
 }
 
 export interface VagaCompany {

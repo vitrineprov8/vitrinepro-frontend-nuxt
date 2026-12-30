@@ -98,6 +98,7 @@ const defaultFilter = computed(() => (savedFilters.value ?? []).find(f => f.isDe
 const { data: vagasPreview, pending: vagasPending } = await useAsyncData('candidato-vagas-preview', () =>
   api.get<PaginatedResult<Vaga>>('/vagas/radar', {
     limit: 4,
+    includeExternal: true,
     segment: defaultFilter.value?.filters?.segment,
     workMode: defaultFilter.value?.filters?.workMode,
   }).catch(() => null))

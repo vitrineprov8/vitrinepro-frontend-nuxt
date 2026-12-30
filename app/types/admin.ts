@@ -175,3 +175,26 @@ export interface AdminInvoiceListItem {
   placement: { id: string, finalSalary: number | string, feeAmount: number | string | null } | null
   vaga: { id: string, title: string, slug: string } | null
 }
+
+/** Vagas externas — GET /admin/external-vagas/regions. */
+export interface ExternalVagaRegion {
+  key: string
+  label: string
+  enabled: boolean
+  maxVagas: number
+  lastSyncedAt: string | null
+  count: number
+}
+
+/** Vagas externas — item de GET /admin/external-vagas. */
+export interface AdminExternalVaga {
+  id: string
+  region: string
+  title: string
+  companyName: string
+  city: string
+  state: string
+  url: string
+  publishedAt: string
+  hidden: boolean
+}

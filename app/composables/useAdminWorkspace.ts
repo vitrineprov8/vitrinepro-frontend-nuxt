@@ -19,6 +19,7 @@ export function useAdminWorkspace() {
     { label: 'Cupons', to: '/app/admin/cupons' },
     { label: 'Usuários', to: '/app/admin/usuarios' },
     { label: 'Vagas', to: '/app/admin/vagas' },
+    { label: 'Vagas externas', to: '/app/admin/vagas-externas' },
     { label: 'Empresas', to: '/app/admin/empresas' },
   ]
   label.value = 'Admin'

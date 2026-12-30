@@ -114,10 +114,10 @@ watch(query, (q) => {
   debounceTimer = setTimeout(async () => {
     searching.value = true
     try {
-      const res = await api.get<PaginatedResult<Vaga>>('/vagas/radar', { q: q.trim(), limit: 5 })
+      const res = await api.get<PaginatedResult<Vaga>>('/vagas/radar', { q: q.trim(), limit: 5, includeExternal: true })
       vagaResults.value = res.data.map(v => ({
-        key: `vaga-${v.id}`, label: v.title, sublabel: v.location ?? undefined,
-        to: `/vaga/${v.slug}`, group: 'Vagas',
+        key: `vaga-${v.id}`, label: v.title, sublabel: v.external ? `Externa · ${v.external.source} ↗` : v.location ?? undefined,
+        to: v.external?.url ?? `/vaga/${v.slug}`, group: 'Vagas',
       }))
     }
     catch { vagaResults.value = [] }
@@ -164,7 +164,8 @@ watch(results, () => { activeIndex.value = 0 })
 function select(item: ResultItem) {
   open.value = false
   pushRecent(item)
-  if (item.to.startsWith('http')) window.location.href = item.to
+  if (item.key.startsWith('vaga-') && item.to.startsWith('http')) window.open(item.to, '_blank', 'noopener')
+  else if (item.to.startsWith('http')) window.location.href = item.to
   else router.push(item.to)
 }
 

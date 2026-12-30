@@ -37,6 +37,7 @@ const apiQuery = computed(() => ({
   type: type.value || undefined,
   workMode: workMode.value || undefined,
   salaryMin: salaryMin.value ?? undefined,
+  includeExternal: true,
 }))
 
 const { data, pending, refresh } = await useAsyncData(
@@ -175,7 +176,11 @@ function commitSwipe(dir: 'left' | 'right') {
   const vaga = currentVaga.value
   offsetX.value = 0
   if (!vaga) return
-  if (dir === 'right') {
+  if (dir === 'right' && vaga.external) {
+    window.open(vaga.external.url, '_blank', 'noopener')
+    deckIndex.value++
+  }
+  else if (dir === 'right') {
     applyModalVaga.value = vaga
     applyModalOpen.value = true
     deckIndex.value++
@@ -298,18 +303,20 @@ const descTruncated = computed(() => {
           <UiCard v-if="currentVaga" class="deck__inner">
             <UiBadge v-if="currentVaga.segment" variant="outline">{{ VAGA_SEGMENT_LABEL[currentVaga.segment] }}</UiBadge>
             <h3 class="deck__title">{{ currentVaga.title }}</h3>
-            <p v-if="currentVaga.company" class="deck__company">{{ currentVaga.company.name }}</p>
+            <p v-if="currentVaga.external" class="deck__company">{{ currentVaga.external.companyName }} · {{ currentVaga.location }}</p>
+            <p v-else-if="currentVaga.company" class="deck__company">{{ currentVaga.company.name }}</p>
             <div class="deck__pills">
               <UiBadge v-if="currentVaga.workMode" variant="neutral">{{ VAGA_WORK_MODE_LABEL[currentVaga.workMode] }}</UiBadge>
               <UiBadge v-if="currentVaga.type" variant="neutral">{{ VAGA_TYPE_LABEL[currentVaga.type] }}</UiBadge>
             </div>
-            <p class="deck__desc">{{ descTruncated }}</p>
+            <p v-if="currentVaga.external" class="deck__desc">Vaga externa: a candidatura é feita no site da {{ currentVaga.external.source }}.</p>
+            <p v-else class="deck__desc">{{ descTruncated }}</p>
           </UiCard>
         </div>
 
         <div class="deck__actions">
           <button class="deck__action deck__action--nope" aria-label="Descartar" @click="fallbackDiscard">✕</button>
-          <button class="deck__action deck__action--save" aria-label="Salvar" @click="fallbackSave">♡</button>
+          <button v-if="!currentVaga?.external" class="deck__action deck__action--save" aria-label="Salvar" @click="fallbackSave">♡</button>
           <button class="deck__action deck__action--like" aria-label="Candidatar-se" @click="fallbackApply">✓</button>
         </div>
       </div>
