@@ -315,14 +315,14 @@ function irPipeline() {
             <div class="editor__range">
               <div class="editor__range-head">
                 <label for="guarantee-days">Garantia de reposição</label>
-                <strong>{{ guaranteeDays }} dias</strong>
+                <strong>{{ diasLabel(guaranteeDays) }}</strong>
               </div>
               <input
                 id="guarantee-days" v-model.number="guaranteeDays" type="range"
-                :min="GUARANTEE_DAYS_MIN" :max="GUARANTEE_DAYS_MAX" step="15"
-                :aria-valuetext="`${guaranteeDays} dias`"
+                :min="GUARANTEE_DAYS_MIN" :max="GUARANTEE_DAYS_MAX" step="1"
+                :aria-valuetext="diasLabel(guaranteeDays)"
               >
-              <div class="editor__range-scale"><span>{{ GUARANTEE_DAYS_MIN }}</span><span>{{ GUARANTEE_DAYS_MAX }} dias</span></div>
+              <div class="editor__range-scale"><span>{{ diasLabel(GUARANTEE_DAYS_MIN) }}</span><span>{{ GUARANTEE_DAYS_MAX }} dias</span></div>
             </div>
             <p class="editor__hint">Se o contratado sair nesse prazo, a reposição não tem novo fee. O hunter recebe quando a garantia termina. Mudanças valem só para as próximas contratações.</p>
           </template>

@@ -294,7 +294,7 @@ useHead(() => vaga.value
             <template v-if="hunterFeeLabel"> Fee: <strong>{{ hunterFeeLabel }}</strong></template>
           </p>
           <p v-if="vaga.exclusivityDays || vaga.maxHunters" class="vd__hunter-terms text-secondary">
-            Exclusividade de {{ vaga.exclusivityDays }} dias por candidato · máx. {{ vaga.maxHunters }} hunters aceitos · garantia de {{ vaga.guaranteeDays ?? GUARANTEE_DAYS_DEFAULT }} dias
+            Exclusividade de {{ vaga.exclusivityDays }} dias por candidato · máx. {{ vaga.maxHunters }} hunters aceitos · garantia de {{ diasLabel(vaga.guaranteeDays ?? GUARANTEE_DAYS_DEFAULT) }}
           </p>
 
           <template v-if="hunterInterestStatus === 'ACCEPTED'">
@@ -342,7 +342,7 @@ useHead(() => vaga.value
       <div v-if="vaga" class="vd__terms">
         <p v-if="hunterFeeLabel">Fee: <strong>{{ hunterFeeLabel }}</strong> — você recebe {{ HUNTER_SHARE_PERCENT }}%.</p>
         <p>Exclusividade de indicação: <strong>{{ vaga.exclusivityDays }} dias</strong> por candidato.</p>
-        <p>Garantia de reposição: <strong>{{ vaga.guaranteeDays ?? GUARANTEE_DAYS_DEFAULT }} dias</strong>. O fee é liberado ao fim desse prazo.</p>
+        <p>Garantia de reposição: <strong>{{ diasLabel(vaga.guaranteeDays ?? GUARANTEE_DAYS_DEFAULT) }}</strong>. O fee é liberado ao fim desse prazo.</p>
         <p>Máximo de <strong>{{ vaga.maxHunters }}</strong> hunters aceitos nesta vaga.</p>
         <label class="vd__terms-check">
           <input v-model="hunterTermsAccepted" type="checkbox">

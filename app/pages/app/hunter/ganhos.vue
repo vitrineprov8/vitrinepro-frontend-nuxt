@@ -223,7 +223,7 @@ const showNf = computed(() => cfgLegalType.value === 'PJ' || cfgLegalType.value 
           <!-- P2 — confirmação bilateral -->
           <div v-if="p.status === 'HIRED'" class="ganhos__actions">
             <p class="ganhos__hint">
-              Confirme para iniciar a garantia de {{ p.guaranteeDays ?? GUARANTEE_DAYS_DEFAULT }} dias — se você não responder, o placement é
+              Confirme para iniciar a garantia de {{ diasLabel(p.guaranteeDays ?? GUARANTEE_DAYS_DEFAULT) }} — se você não responder, o placement é
               confirmado automaticamente em até 7 dias.
             </p>
             <div class="ganhos__btns">

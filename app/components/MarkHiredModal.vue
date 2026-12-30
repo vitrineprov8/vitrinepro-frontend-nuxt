@@ -119,10 +119,10 @@ async function confirmar() {
         <div class="mh__fee-row mh__fee-row--muted"><span>Estimativa do hunter ({{ HUNTER_SHARE_PERCENT }}%)</span><span>{{ fmtBRL(hunterShareEstimate) }}</span></div>
         <div class="mh__fee-row mh__fee-row--muted"><span>Estimativa do FechaVaga ({{ PLATFORM_SHARE_PERCENT }}%)</span><span>{{ fmtBRL(platformShareEstimate) }}</span></div>
         <p class="mh__fee-note">O split final é calculado no servidor conforme o acordo comercial vigente.</p>
-        <div class="mh__fee-row"><span>Garantia</span><strong>{{ guaranteeDays }} dias (até {{ guaranteeEndDate }})</strong></div>
+        <div class="mh__fee-row"><span>Garantia</span><strong>{{ diasLabel(guaranteeDays) }} (até {{ guaranteeEndDate }})</strong></div>
         <label class="mh__terms">
           <input v-model="termsAccepted" type="checkbox">
-          <span>Li e aceito os termos do placement (fee e garantia de {{ guaranteeDays }} dias).</span>
+          <span>Li e aceito os termos do placement (fee e garantia de {{ diasLabel(guaranteeDays) }}).</span>
         </label>
       </div>
     </div>
