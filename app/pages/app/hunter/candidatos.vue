@@ -154,7 +154,7 @@ async function confirmarPlacement(s: HunterSubmission) {
   confirmingId.value = s.placement.id
   try {
     await api.post(`/placements/${s.placement.id}/confirm`)
-    toast.success('Placement confirmado! A garantia de 90 dias começou a contar.')
+    toast.success('Placement confirmado! A garantia começou a contar.')
     s.placement = { ...s.placement, status: 'CONFIRMED' }
     await refreshSubs()
   }
@@ -301,7 +301,7 @@ async function enviarContestacao(s: HunterSubmission) {
               <!-- P2 — confirmação bilateral (só quando aguardando o hunter) -->
               <div v-if="s.placement?.status === 'HIRED'" class="detail__placement-actions">
                 <p class="cand__muted">
-                  Contratação registrada. Confirme para liberar a garantia de 90 dias — se você não
+                  Contratação registrada. Confirme para iniciar a garantia — se você não
                   responder, o placement é confirmado automaticamente em até 7 dias.
                 </p>
                 <div class="detail__placement-btns">

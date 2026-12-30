@@ -87,7 +87,7 @@ function fmtDate(d: string) {
     <header class="emp__header">
       <h1>Empresas</h1>
       <p class="emp__sub">
-        Split de placement negociável por conta (default 75% hunter / 25% plataforma). Fora do spec original — item pedido à parte.
+        Split de placement negociável por conta (default 90% hunter / 10% plataforma). Fora do spec original — item pedido à parte.
       </p>
     </header>
 
@@ -123,7 +123,7 @@ function fmtDate(d: string) {
         <p class="emp__warn">
           A mudança só vale para placements futuros. Contratações já registradas mantêm o percentual congelado no momento em que foram marcadas.
         </p>
-        <UiInput v-model="newPercent" type="number" label="Novo % da plataforma" placeholder="25" />
+        <UiInput v-model="newPercent" type="number" label="Novo % da plataforma" placeholder="10" />
         <label class="emp__field">
           <span class="emp__label">Motivo (obrigatório)</span>
           <textarea v-model="reason" rows="3" placeholder="Ex.: acordo comercial negociado com o cliente..." />

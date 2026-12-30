@@ -37,6 +37,8 @@ export interface Vaga {
   maxHunters: number
   /** B4 — janela de exclusividade (dias) contra resubmissão do mesmo candidato. Default 90. */
   exclusivityDays: number
+  /** Garantia de reposição (dias) em contratações via hunter. Default 90. */
+  guaranteeDays?: number
   createdAt: string
   updatedAt: string
   /** Só presente em /vagas/me (listMine). Ausente no público. */
@@ -99,6 +101,7 @@ export interface HunterInterestVaga {
   feeAmount: number | string | null
   maxHunters: number
   exclusivityDays: number
+  guaranteeDays?: number
   hunterContactPhone: string | null
   contactEmail: string | null
 }

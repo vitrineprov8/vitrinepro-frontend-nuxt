@@ -14,6 +14,7 @@ export interface MarkHiredVaga {
   title: string
   feePercent: number | string | null
   feeAmount: number | string | null
+  guaranteeDays?: number
 }
 
 const props = defineProps<{ open: boolean, application: MarkHiredApplication | null, vaga: MarkHiredVaga | null }>()
@@ -43,13 +44,16 @@ const feeTotal = computed(() => {
   if (feeAmount != null) return feeAmount
   return 0
 })
-// Estimativa (75%/25% é o default da plataforma — o split real pode ter sido
-// negociado por acordo comercial específico da empresa, calculado no servidor).
-const hunterShareEstimate = computed(() => Math.round(feeTotal.value * 0.75 * 100) / 100)
+// Estimativa com o split padrão — o real pode ter sido negociado por acordo
+// comercial específico da empresa, calculado no servidor.
+const platformShareEstimate = computed(() => Math.round(feeTotal.value * PLATFORM_SHARE_PERCENT) / 100)
+const hunterShareEstimate = computed(() => feeTotal.value - platformShareEstimate.value)
+
+const guaranteeDays = computed(() => props.vaga?.guaranteeDays ?? GUARANTEE_DAYS_DEFAULT)
 
 const guaranteeEndDate = computed(() => {
   const d = new Date()
-  d.setDate(d.getDate() + 90)
+  d.setDate(d.getDate() + guaranteeDays.value)
   return d.toLocaleDateString('pt-BR')
 })
 
@@ -112,12 +116,13 @@ async function confirmar() {
       <div v-if="isHunterSourced" class="mh__fee">
         <h4 class="mh__fee-title">Fee &amp; garantia</h4>
         <div class="mh__fee-row"><span>Fee total ({{ vaga?.feePercent ? `${vaga.feePercent}%` : 'valor fixo' }})</span><strong>{{ fmtBRL(feeTotal) }}</strong></div>
-        <div class="mh__fee-row mh__fee-row--muted"><span>Estimativa do hunter (75%)</span><span>{{ fmtBRL(hunterShareEstimate) }}</span></div>
+        <div class="mh__fee-row mh__fee-row--muted"><span>Estimativa do hunter ({{ HUNTER_SHARE_PERCENT }}%)</span><span>{{ fmtBRL(hunterShareEstimate) }}</span></div>
+        <div class="mh__fee-row mh__fee-row--muted"><span>Estimativa do FechaVaga ({{ PLATFORM_SHARE_PERCENT }}%)</span><span>{{ fmtBRL(platformShareEstimate) }}</span></div>
         <p class="mh__fee-note">O split final é calculado no servidor conforme o acordo comercial vigente.</p>
-        <div class="mh__fee-row"><span>Garantia</span><strong>90 dias (até {{ guaranteeEndDate }})</strong></div>
+        <div class="mh__fee-row"><span>Garantia</span><strong>{{ guaranteeDays }} dias (até {{ guaranteeEndDate }})</strong></div>
         <label class="mh__terms">
           <input v-model="termsAccepted" type="checkbox">
-          <span>Li e aceito os termos do placement (fee e garantia de 90 dias).</span>
+          <span>Li e aceito os termos do placement (fee e garantia de {{ guaranteeDays }} dias).</span>
         </label>
       </div>
     </div>

@@ -48,15 +48,7 @@ const similar = computed<Vaga[]>(() =>
 function moeda(n: number) {
   return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })
 }
-const salario = computed(() => {
-  const v = vaga.value
-  if (!v) return null
-  const min = v.salaryMin != null ? Number(v.salaryMin) : null
-  const max = v.salaryMax != null ? Number(v.salaryMax) : null
-  if (min == null && max == null) return null
-  if (min != null && max != null) return `${moeda(min)} – ${moeda(max)}`
-  return moeda((min ?? max) as number)
-})
+const salario = computed(() => faixaSalarial(vaga.value?.salaryMin, vaga.value?.salaryMax))
 const publicada = computed(() => {
   const v = vaga.value
   const base = v?.publishedAt ?? v?.createdAt
@@ -302,7 +294,7 @@ useHead(() => vaga.value
             <template v-if="hunterFeeLabel"> Fee: <strong>{{ hunterFeeLabel }}</strong></template>
           </p>
           <p v-if="vaga.exclusivityDays || vaga.maxHunters" class="vd__hunter-terms text-secondary">
-            Exclusividade de {{ vaga.exclusivityDays }} dias por candidato · máx. {{ vaga.maxHunters }} hunters aceitos
+            Exclusividade de {{ vaga.exclusivityDays }} dias por candidato · máx. {{ vaga.maxHunters }} hunters aceitos · garantia de {{ vaga.guaranteeDays ?? GUARANTEE_DAYS_DEFAULT }} dias
           </p>
 
           <template v-if="hunterInterestStatus === 'ACCEPTED'">
@@ -348,8 +340,9 @@ useHead(() => vaga.value
     <!-- Modal termos de intermediação (T-H07, B4) -->
     <UiModal :open="hunterModalOpen" title="Quero esta vaga" size="sm" @close="hunterModalOpen = false">
       <div v-if="vaga" class="vd__terms">
-        <p v-if="hunterFeeLabel">Fee: <strong>{{ hunterFeeLabel }}</strong> — você recebe 75%.</p>
+        <p v-if="hunterFeeLabel">Fee: <strong>{{ hunterFeeLabel }}</strong> — você recebe {{ HUNTER_SHARE_PERCENT }}%.</p>
         <p>Exclusividade de indicação: <strong>{{ vaga.exclusivityDays }} dias</strong> por candidato.</p>
+        <p>Garantia de reposição: <strong>{{ vaga.guaranteeDays ?? GUARANTEE_DAYS_DEFAULT }} dias</strong>. O fee é liberado ao fim desse prazo.</p>
         <p>Máximo de <strong>{{ vaga.maxHunters }}</strong> hunters aceitos nesta vaga.</p>
         <label class="vd__terms-check">
           <input v-model="hunterTermsAccepted" type="checkbox">

@@ -65,7 +65,7 @@ async function confirmar(p: Placement) {
   confirmingId.value = p.id
   try {
     await api.post(`/placements/${p.id}/confirm`)
-    toast.success('Placement confirmado! A garantia de 90 dias começou a contar.')
+    toast.success('Placement confirmado! A garantia começou a contar.')
     await refresh()
   }
   catch (e) {
@@ -223,7 +223,7 @@ const showNf = computed(() => cfgLegalType.value === 'PJ' || cfgLegalType.value 
           <!-- P2 — confirmação bilateral -->
           <div v-if="p.status === 'HIRED'" class="ganhos__actions">
             <p class="ganhos__hint">
-              Confirme para liberar a garantia de 90 dias — se você não responder, o placement é
+              Confirme para iniciar a garantia de {{ p.guaranteeDays ?? GUARANTEE_DAYS_DEFAULT }} dias — se você não responder, o placement é
               confirmado automaticamente em até 7 dias.
             </p>
             <div class="ganhos__btns">

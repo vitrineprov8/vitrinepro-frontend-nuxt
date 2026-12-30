@@ -1,5 +1,8 @@
 <script setup lang="ts">
 // T02 — Landing para empresas (com calculadora de fee). Spec: design-spec/01 §T02
+// Import explícito: o auto-import do Nuxt não detecta um identificador seguido de `/`.
+import { HUNTER_SHARE_PERCENT, PLATFORM_SHARE_PERCENT } from '~/utils/marketplace'
+
 useSeoMeta({
   title: 'Para empresas — contrate pagando só pelo resultado',
   description: 'Contrate com a força de centenas de headhunters. Publique sua vaga e pague o fee só quando contratar. Garantia de reposição.',
@@ -13,6 +16,9 @@ const feeSugerido = computed(() => {
   const s = salario.value ?? 0
   return Math.round(s * (feePct.value / 100))
 })
+// O fee já inclui a parte da plataforma; o restante é do hunter.
+const partePlataforma = computed(() => Math.round(feeSugerido.value * PLATFORM_SHARE_PERCENT / 100))
+const parteHunter = computed(() => feeSugerido.value - partePlataforma.value)
 function fmtBRL(n: number) {
   return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })
 }
@@ -27,8 +33,8 @@ const comparativo = [
 
 const faq = [
   { q: 'Quando eu pago o fee?', a: 'Somente quando você efetiva a contratação de um candidato indicado. Publicar a vaga e receber indicações é grátis.' },
-  { q: 'O que é a garantia de reposição?', a: 'Se o profissional contratado sair dentro do período de garantia, os hunters trabalham a reposição sem novo fee.' },
-  { q: 'Posso definir quanto pago de fee?', a: 'Sim. Você define o fee da vaga (um percentual do salário). Quanto mais atrativo, mais hunters trabalham sua vaga.' },
+  { q: 'O que é a garantia de reposição?', a: 'Se o profissional contratado sair dentro do período de garantia (90 dias por padrão, ajustável em cada vaga), os hunters trabalham a reposição sem novo fee.' },
+  { q: 'Posso definir quanto pago de fee?', a: 'Sim. Você define o fee da vaga (um percentual do salário). Desse valor, 90% vão para o hunter e 10% ficam com o FechaVaga, sem custo extra. Quanto mais atrativo, mais hunters trabalham sua vaga.' },
   { q: 'Quem são os hunters?', a: 'Recrutadores independentes verificados na plataforma, com perfil público e reputação baseada em placements.' },
 ]
 </script>
@@ -59,7 +65,11 @@ const faq = [
         <div class="calc__result">
           <span class="calc__result-label">Fee sugerido</span>
           <span class="calc__result-value">{{ fmtBRL(feeSugerido) }}</span>
-          <span class="calc__result-note">Você só paga se contratar.</span>
+          <dl class="calc__split">
+            <div><dt>Hunter ({{ HUNTER_SHARE_PERCENT }}%)</dt><dd>{{ fmtBRL(parteHunter) }}</dd></div>
+            <div><dt>FechaVaga ({{ PLATFORM_SHARE_PERCENT }}%)</dt><dd>{{ fmtBRL(partePlataforma) }}</dd></div>
+          </dl>
+          <span class="calc__result-note">Nossa taxa já está incluída no fee. Você só paga se contratar.</span>
         </div>
       </UiCard>
     </section>
@@ -127,6 +137,9 @@ const faq = [
 .calc__result { margin-top: var(--sp-5); padding-top: var(--sp-4); border-top: 1px solid var(--ink-100); display: flex; flex-direction: column; }
 .calc__result-label { font-size: var(--text-13); color: var(--ink-500); }
 .calc__result-value { font-family: var(--font-display); font-size: var(--text-36); font-weight: 700; color: var(--brand-700); font-variant-numeric: tabular-nums; }
+.calc__split { margin: var(--sp-3) 0; display: flex; flex-direction: column; gap: var(--sp-1); font-size: var(--text-14); color: var(--ink-700); }
+.calc__split div { display: flex; justify-content: space-between; }
+.calc__split dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
 .calc__result-note { font-size: var(--text-13); color: var(--ink-500); }
 
 .pe-how { padding: var(--sp-12) var(--sp-6); text-align: center; }

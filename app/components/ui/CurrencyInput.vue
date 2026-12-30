@@ -27,14 +27,17 @@ const displayValue = computed(() => {
 })
 
 function onInput(e: Event) {
-  const raw = (e.target as HTMLInputElement).value
+  const input = e.target as HTMLInputElement
   // mantém apenas digitos; trata como centavos
-  const digits = raw.replace(/\D/g, '')
-  if (!digits) {
+  const value = Number(input.value.replace(/\D/g, '')) / 100
+  if (!value) {
+    // Zero = campo vazio. Sem isto, apagar com backspace parava em "0,00" e a
+    // vaga era salva com salário R$ 0. Limpa o DOM na mão porque, se o model já
+    // era null, não há re-render.
+    input.value = ''
     emit('update:modelValue', null)
     return
   }
-  const value = Number(digits) / 100
   emit('update:modelValue', value)
 }
 </script>

@@ -28,6 +28,8 @@ export interface Placement {
   status: PlacementStatus
   confirmedAt: string | null
   autoConfirmed: boolean
+  /** Prazo da garantia congelado na contratação. Null = 90. */
+  guaranteeDays?: number | null
   guaranteeEndsAt: string | null
   feeReleasedAt: string | null
   disputedAt: string | null
@@ -74,5 +76,4 @@ export function placementStatusVariant(status: PlacementStatus): 'success' | 'wa
   return 'warning' // HIRED (aguardando confirmação)
 }
 
-export const PLACEMENT_GUARANTEE_DAYS = 90
 export const PLACEMENT_AUTO_CONFIRM_DAYS = 7

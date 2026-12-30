@@ -116,7 +116,7 @@ async function confirmResolve() {
         <div class="dsp__resolution">
           <label class="dsp__radio">
             <input v-model="resolution" type="radio" value="CONFIRM">
-            <span><strong>Confirmar a favor do hunter</strong> — o placement segue normalmente (garantia de 90 dias começa a contar).</span>
+            <span><strong>Confirmar a favor do hunter</strong> — o placement segue normalmente (a garantia começa a contar).</span>
           </label>
           <label class="dsp__radio">
             <input v-model="resolution" type="radio" value="CANCEL">

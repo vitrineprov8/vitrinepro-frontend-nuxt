@@ -32,12 +32,7 @@ if (!company.value && import.meta.server) {
 const vagas = computed(() => company.value?.vagasAbertas ?? [])
 
 function salarioLabel(v: CompanyVagaSummary) {
-  const min = v.salaryMin != null ? Number(v.salaryMin) : null
-  const max = v.salaryMax != null ? Number(v.salaryMax) : null
-  if (min == null && max == null) return 'Salário a combinar'
-  const fmt = (n: number) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })
-  if (min != null && max != null) return `${fmt(min)} – ${fmt(max)}`
-  return fmt((min ?? max) as number)
+  return faixaSalarial(v.salaryMin, v.salaryMax) ?? 'Salário a combinar'
 }
 
 useSeoMeta({

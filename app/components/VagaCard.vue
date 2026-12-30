@@ -22,15 +22,7 @@ const feeLabel = computed(() => {
   return null
 })
 
-const salario = computed(() => {
-  const min = props.vaga.salaryMin != null ? Number(props.vaga.salaryMin) : null
-  const max = props.vaga.salaryMax != null ? Number(props.vaga.salaryMax) : null
-  if (min == null && max == null) return null
-  const fmt = (n: number) =>
-    n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })
-  if (min != null && max != null) return `${fmt(min)} – ${fmt(max)}`
-  return fmt((min ?? max) as number)
-})
+const salario = computed(() => faixaSalarial(props.vaga.salaryMin, props.vaga.salaryMax))
 
 const publicada = computed(() => {
   const base = props.vaga.publishedAt ?? props.vaga.createdAt

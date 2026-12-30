@@ -39,6 +39,7 @@ const feePercent = ref<number | null>(null)
 const feeAmount = ref<number | null>(null)
 const maxHunters = ref<number | null>(5)
 const exclusivityDays = ref<number | null>(90)
+const guaranteeDays = ref(GUARANTEE_DAYS_DEFAULT)
 const companyId = ref<string | null>(null)
 
 // T-T03 — Consultoria: lista de clientes (Company) do time p/ o select +
@@ -88,6 +89,7 @@ if (props.vagaId) {
     feeAmount.value = v.feeAmount != null ? Number(v.feeAmount) : null
     maxHunters.value = v.maxHunters ?? 5
     exclusivityDays.value = v.exclusivityDays ?? 90
+    guaranteeDays.value = v.guaranteeDays ?? GUARANTEE_DAYS_DEFAULT
     companyId.value = v.companyId ?? null
   }
 }
@@ -102,16 +104,18 @@ function payload() {
     type: type.value || undefined,
     workMode: workMode.value || undefined,
     segment: segment.value || undefined,
-    salaryMin: salaryMin.value ?? undefined,
-    salaryMax: salaryMax.value ?? undefined,
+    // null (e não undefined) para o PATCH conseguir limpar um valor já salvo
+    salaryMin: salaryMin.value,
+    salaryMax: salaryMax.value,
     deadline: deadline.value || undefined,
     contactEmail: contactEmail.value || undefined,
     allowHunters: allowHunters.value,
     hunterContactPhone: allowHunters.value ? (hunterContactPhone.value || undefined) : undefined,
-    feePercent: allowHunters.value ? (feePercent.value ?? undefined) : undefined,
-    feeAmount: allowHunters.value ? (feeAmount.value ?? undefined) : undefined,
+    feePercent: allowHunters.value ? feePercent.value : undefined,
+    feeAmount: allowHunters.value ? feeAmount.value : undefined,
     maxHunters: allowHunters.value ? (maxHunters.value ?? undefined) : undefined,
     exclusivityDays: allowHunters.value ? (exclusivityDays.value ?? undefined) : undefined,
+    guaranteeDays: allowHunters.value ? guaranteeDays.value : undefined,
     companyId: props.showClientSelector ? (companyId.value ?? undefined) : undefined,
   }
 }
@@ -145,7 +149,7 @@ async function save(): Promise<boolean> {
 
 // Autosave (debounce) — só depois que existe um rascunho.
 let timer: ReturnType<typeof setTimeout> | null = null
-watch([title, description, requirements, benefits, location, type, workMode, segment, salaryMin, salaryMax, deadline, contactEmail, allowHunters, hunterContactPhone, feePercent, feeAmount, maxHunters, exclusivityDays, companyId], () => {
+watch([title, description, requirements, benefits, location, type, workMode, segment, salaryMin, salaryMax, deadline, contactEmail, allowHunters, hunterContactPhone, feePercent, feeAmount, maxHunters, exclusivityDays, guaranteeDays, companyId], () => {
   if (!id.value) return
   if (timer) clearTimeout(timer)
   timer = setTimeout(() => { save() }, 1200)
@@ -157,7 +161,7 @@ const errors = computed(() => {
   const e: string[] = []
   if (title.value.trim().length < 8) e.push('O título precisa ter ao menos 8 caracteres.')
   if (description.value.trim().length < 100) e.push('A descrição precisa ter ao menos 100 caracteres.')
-  if (allowHunters.value && feePercent.value == null && feeAmount.value == null) {
+  if (allowHunters.value && !feePercent.value && !feeAmount.value) {
     e.push('Defina o fee (percentual ou valor fixo) para vagas abertas a hunters.')
   }
   return e
@@ -308,6 +312,19 @@ function irPipeline() {
               <UiInput v-model="maxHuntersStr" label="Máx. hunters aceitos" type="number" placeholder="5" />
               <UiInput v-model="exclusivityDaysStr" label="Exclusividade (dias)" type="number" placeholder="90" />
             </div>
+            <div class="editor__range">
+              <div class="editor__range-head">
+                <label for="guarantee-days">Garantia de reposição</label>
+                <strong>{{ guaranteeDays }} dias</strong>
+              </div>
+              <input
+                id="guarantee-days" v-model.number="guaranteeDays" type="range"
+                :min="GUARANTEE_DAYS_MIN" :max="GUARANTEE_DAYS_MAX" step="15"
+                :aria-valuetext="`${guaranteeDays} dias`"
+              >
+              <div class="editor__range-scale"><span>{{ GUARANTEE_DAYS_MIN }}</span><span>{{ GUARANTEE_DAYS_MAX }} dias</span></div>
+            </div>
+            <p class="editor__hint">Se o contratado sair nesse prazo, a reposição não tem novo fee. O hunter recebe quando a garantia termina. Mudanças valem só para as próximas contratações.</p>
           </template>
         </UiCard>
       </aside>
@@ -405,6 +422,11 @@ function irPipeline() {
 .editor__card-title { font-size: var(--text-14); color: var(--ink-500); margin-bottom: var(--sp-3); }
 .editor__side :deep(.field) { margin-bottom: var(--sp-3); }
 .editor__salary { display: flex; gap: var(--sp-3); }
+.editor__range { margin-bottom: var(--sp-3); }
+.editor__range-head { display: flex; justify-content: space-between; align-items: baseline; font-size: var(--text-13); font-weight: 500; color: var(--ink-500); }
+.editor__range-head strong { font-size: var(--text-14); color: var(--ink-900); font-variant-numeric: tabular-nums; }
+.editor__range input { width: 100%; margin: var(--sp-2) 0 0; accent-color: var(--brand-600); cursor: pointer; }
+.editor__range-scale { display: flex; justify-content: space-between; font-size: var(--text-12); color: var(--ink-500); }
 .editor__hunters .editor__toggle { display: flex; align-items: center; gap: var(--sp-2); cursor: pointer; }
 .editor__toggle input { width: 18px; height: 18px; accent-color: var(--brand-600); }
 .editor__footer {

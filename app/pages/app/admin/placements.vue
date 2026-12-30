@@ -137,7 +137,7 @@ async function confirmAction() {
           <strong>{{ acting.placement.candidateName }}</strong> — {{ acting.placement.vaga?.title }}
         </p>
         <p v-if="acting.kind === 'fee'" class="plc__hint">
-          Libera o fee antes do prazo normal de garantia (90 dias). Use para casos excepcionais aprovados pela empresa.
+          Libera o fee antes do fim da garantia. Use para casos excepcionais aprovados pela empresa.
         </p>
         <p v-else class="plc__warn">
           Isto só marca o placement como cancelado (para a régua de fee/garantia) — não existe processamento financeiro
